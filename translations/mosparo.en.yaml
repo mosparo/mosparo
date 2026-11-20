@@ -2103,6 +2103,7 @@ account:
     verify:
       title: Verify two-factor authentication
       intro: Please enter the code which is visible in the authentication app in the field below and verify the setup.
+      invalidCode: The code you entered is invalid. Please enter a valid code.
 
     backupCodes:
       title: Backup codes
@@ -2111,9 +2112,6 @@ account:
 
     message:
       successfullyDisabled: Two factor authentication was successfully disabled for your account.
-
-    error:
-      verificationFailed: The verification of the two-factor authentication failed. Please repeat the process.
 
   webauthn:
     title: Passkey

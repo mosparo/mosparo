@@ -27,6 +27,8 @@
                                 {{ 'account.twoFactor.verify.intro'|trans }}
                             </p>
 
+                            {{ form_errors(form) }}
+
                             {{ form_widget(form.token) }}
                         </div>
                     </div>

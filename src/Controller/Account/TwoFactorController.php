@@ -7,12 +7,11 @@ use Mosparo\Enum\AuthSource;
 use Mosparo\Util\TokenGenerator;
 use Scheb\TwoFactorBundle\Security\TwoFactor\Provider\Google\GoogleAuthenticatorInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -44,7 +43,7 @@ class TwoFactorController extends AbstractController
     }
 
     #[Route('/start', name: 'account_two_factor_start')]
-    #[Route('/start/force', name: 'account_two_factor_start_force', methods: ['POST'])]
+    #[Route('/start/force', name: 'account_two_factor_start_force', methods: ['POST'], defaults: ['_reauth_target_route' => 'account_two_factor_status'])]
     public function start(Request $request, GoogleAuthenticatorInterface $googleAuthenticator): Response
     {
         /** @var \Mosparo\Entity\User $user */
@@ -77,7 +76,7 @@ class TwoFactorController extends AbstractController
         }
     }
 
-    #[Route('/verify', name: 'account_two_factor_verify', methods: ['POST'])]
+    #[Route('/verify', name: 'account_two_factor_verify', methods: ['POST'], defaults: ['_reauth_target_route' => 'account_two_factor_start'])]
     public function verify(Request $request): Response
     {
         /** @var \Mosparo\Entity\User $user */
@@ -100,7 +99,7 @@ class TwoFactorController extends AbstractController
         return $this->redirectToRoute('account_two_factor_status');
     }
 
-    #[Route('/backup-codes', name: 'account_two_factor_backup_codes', methods: ['POST'])]
+    #[Route('/backup-codes', name: 'account_two_factor_backup_codes', methods: ['POST'], defaults: ['_reauth_target_route' => 'account_two_factor_start'])]
     public function backupCodes(Request $request, EntityManagerInterface $entityManager, GoogleAuthenticatorInterface $googleAuthenticator): Response
     {
         /** @var \Mosparo\Entity\User $user */
@@ -113,6 +112,10 @@ class TwoFactorController extends AbstractController
         $form = $this->createVerifyForm();
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
+            if (!$request->getSession()->has('googleAuthenticatorSecret')) {
+                return $this->redirectToRoute('account_two_factor_status');
+            }
+
             $secret = $request->getSession()->get('googleAuthenticatorSecret');
             $token = $form->get('token')->getData();
 
@@ -120,19 +123,13 @@ class TwoFactorController extends AbstractController
             $user = $this->getUser();
             $user->setGoogleAuthenticatorSecret($secret);
 
-            // If the verification fails, redirect back to the start
+            // If the verification fails, we show the form again so the user can enter another code.
             if (!$googleAuthenticator->checkCode($user, $token)) {
-                $session = $request->getSession();
-                $session->getFlashBag()->add(
-                    'error',
-                    $this->translator->trans(
-                        'account.twoFactor.error.verificationFailed',
-                        [],
-                        'mosparo'
-                    )
-                );
+                $form->addError(new FormError($this->translator->trans('account.twoFactor.verify.invalidCode', [], 'mosparo')));
 
-                return $this->redirectToRoute('account_two_factor_start');
+                return $this->render('account/two-factor-authentication/verify.html.twig', [
+                    'form' => $form->createView(),
+                ]);
             }
 
             // Generate the backup codes
@@ -148,10 +145,10 @@ class TwoFactorController extends AbstractController
             ]);
         }
 
-        return $this->redirectToRoute('account_two_factor_auth');
+        return $this->redirectToRoute('account_two_factor_status');
     }
 
-    #[Route('/reset-backup-codes', name: 'account_two_factor_reset_backup_codes', methods: ['POST'])]
+    #[Route('/reset-backup-codes', name: 'account_two_factor_reset_backup_codes', methods: ['POST'], defaults: ['_reauth_target_route' => 'account_two_factor_status'])]
     public function resetBackupCodes(Request $request, EntityManagerInterface $entityManager): Response
     {
         if (!$this->isCsrfTokenValid('reset_backup_codes', $request->request->get('tfa-token'))) {
@@ -176,7 +173,7 @@ class TwoFactorController extends AbstractController
         ]);
     }
 
-    #[Route('/disable', name: 'account_two_factor_disable', methods: ['POST'])]
+    #[Route('/disable', name: 'account_two_factor_disable', methods: ['POST'], defaults: ['_reauth_target_route' => 'account_two_factor_status'])]
     public function disable(Request $request, EntityManagerInterface $entityManager): Response
     {
         if (!$this->isCsrfTokenValid('disable_2fa', $request->request->get('tfa-token'))) {
