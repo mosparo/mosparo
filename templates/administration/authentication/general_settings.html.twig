@@ -88,7 +88,7 @@
                         <h3 class="card-title">{{ 'administration.authentication.generalSettings.passkey.title'|trans }}</h3>
                     </div>
                     <div class="card-body" id="passkey_form_fields">
-                        {% if 'enforcePasskeyAuthentication' in form %}
+                        {% if form.enforcePasskeyAuthentication is defined %}
                             {{ form_row(form.enforcePasskeyAuthentication) }}
                         {% else %}
                             <div class="alert alert-danger">
