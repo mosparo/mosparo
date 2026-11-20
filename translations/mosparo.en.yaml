@@ -2286,6 +2286,7 @@ action:
   goToRulePackages: Go to rule packages
   addToRule: Add to rule
   addPasskey: Add passkey
+  authenticateWithPassword: Authenticate with password
   authenticateWithPasskey: Authenticate with passkey
   authenticateWithOidc: Sign in with %name%
   retry: Retry
