@@ -58,11 +58,10 @@ class TwoFactorController extends AbstractController
             return $this->redirectToRoute('account_two_factor_status');
         } else {
             $form = $this->createQrCodeForm();
-            $secret = $googleAuthenticator->generateSecret();
+            $secret = $request->getSession()->get('googleAuthenticatorSecret') ?? $googleAuthenticator->generateSecret();
             $user->setGoogleAuthenticatorSecret($secret);
 
-            $form->get('secret')->setData($secret);
-            $request->getSession()->set('twoFactorSecret', $secret);
+            $request->getSession()->set('googleAuthenticatorSecret', $secret);
 
             $qrCodeContent = $googleAuthenticator->getQRContent($user);
 
@@ -88,7 +87,6 @@ class TwoFactorController extends AbstractController
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             $verifyForm = $this->createVerifyForm();
-            $verifyForm->get('secret')->setData($form->get('secret')->getData());
 
             return $this->render('account/two-factor-authentication/verify.html.twig', [
                 'form' => $verifyForm->createView(),
@@ -111,7 +109,7 @@ class TwoFactorController extends AbstractController
         $form = $this->createVerifyForm();
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
-            $secret = $form->get('secret')->getData();
+            $secret = $request->getSession()->get('googleAuthenticatorSecret');
             $token = $form->get('token')->getData();
 
             /** @var \Mosparo\Entity\User $user */
@@ -138,6 +136,8 @@ class TwoFactorController extends AbstractController
 
             // Save the secret
             $entityManager->flush();
+
+            $request->getSession()->remove('googleAuthenticatorSecret');
 
             return $this->render('account/two-factor-authentication/backup-codes.html.twig', [
                 'backupCodes' => $backupCodes
@@ -217,7 +217,6 @@ class TwoFactorController extends AbstractController
     {
         return $this->createFormBuilder([], ['translation_domain' => 'mosparo'])
             ->setAction($this->generateUrl('account_two_factor_verify'))
-            ->add('secret', HiddenType::class)
             ->getForm();
     }
 
@@ -231,7 +230,6 @@ class TwoFactorController extends AbstractController
                 'inputmode' => 'numeric',
                 'pattern' => '[0-9]*',
             ]])
-            ->add('secret', HiddenType::class)
             ->getForm();
     }
 }
