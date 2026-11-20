@@ -45,11 +45,15 @@ class TwoFactorController extends AbstractController
     }
 
     #[Route('/start', name: 'account_two_factor_start')]
-    #[Route('/start/force', name: 'account_two_factor_start_force')]
+    #[Route('/start/force', name: 'account_two_factor_start_force', methods: ['POST'])]
     public function start(Request $request, GoogleAuthenticatorInterface $googleAuthenticator): Response
     {
         /** @var \Mosparo\Entity\User $user */
         $user = $this->getUser();
+
+        if ($request->attributes->get('_route') === 'account_two_factor_start_force' && !$this->isCsrfTokenValid('set_up_2fa_force', $request->request->get('tfa-token'))) {
+            throw $this->createAccessDeniedException();
+        }
 
         if ($user->isGoogleAuthenticatorEnabled() && $request->attributes->get('_route') !== 'account_two_factor_start_force') {
             return $this->redirectToRoute('account_two_factor_status');
@@ -99,7 +103,7 @@ class TwoFactorController extends AbstractController
         return $response;
     }
 
-    #[Route('/verify', name: 'account_two_factor_verify')]
+    #[Route('/verify', name: 'account_two_factor_verify', methods: ['POST'])]
     public function verify(Request $request): Response
     {
         $form = $this->createQrCodeForm();
@@ -116,7 +120,7 @@ class TwoFactorController extends AbstractController
         return $this->redirectToRoute('account_two_factor_status');
     }
 
-    #[Route('/backup-codes', name: 'account_two_factor_backup_codes')]
+    #[Route('/backup-codes', name: 'account_two_factor_backup_codes', methods: ['POST'])]
     public function backupCodes(Request $request, EntityManagerInterface $entityManager, GoogleAuthenticatorInterface $googleAuthenticator): Response
     {
         $form = $this->createVerifyForm();
@@ -158,9 +162,13 @@ class TwoFactorController extends AbstractController
         return $this->redirectToRoute('account_two_factor_auth');
     }
 
-    #[Route('/reset-backup-codes', name: 'account_two_factor_reset_backup_codes')]
-    public function resetBackupCodes(EntityManagerInterface $entityManager): Response
+    #[Route('/reset-backup-codes', name: 'account_two_factor_reset_backup_codes', methods: ['POST'])]
+    public function resetBackupCodes(Request $request, EntityManagerInterface $entityManager): Response
     {
+        if (!$this->isCsrfTokenValid('reset_backup_codes', $request->request->get('tfa-token'))) {
+            throw $this->createAccessDeniedException();
+        }
+
         // Generate the backup codes
         $backupCodes = $this->generateBackupCodes();
 
@@ -172,9 +180,13 @@ class TwoFactorController extends AbstractController
         ]);
     }
 
-    #[Route('/disable', name: 'account_two_factor_disable')]
+    #[Route('/disable', name: 'account_two_factor_disable', methods: ['POST'])]
     public function disable(Request $request, EntityManagerInterface $entityManager): Response
     {
+        if (!$this->isCsrfTokenValid('disable_2fa', $request->request->get('tfa-token'))) {
+            throw $this->createAccessDeniedException();
+        }
+
         /** @var \Mosparo\Entity\User $user */
         $user = $this->getUser();
         $user->setGoogleAuthenticatorSecret(null);
