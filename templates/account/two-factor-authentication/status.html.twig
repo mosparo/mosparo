@@ -26,20 +26,29 @@
                             {{ 'account.twoFactor.status.intro'|trans }}
                         </div>
 
-                        <a href="{{ path('account_two_factor_start_force') }}" class="btn btn-primary w-100 mb-3">
-                            <i class="ti ti-2fa"></i>
-                            {{ 'account.twoFactor.action.reconfigure'|trans }}
-                        </a>
+                        <form action="{{ path('account_two_factor_start_force') }}" method="POST">
+                            <input type="hidden" name="tfa-token" value="{{ csrf_token('set_up_2fa_force') }}"/>
+                            <button type="submit" class="btn btn-primary w-100 mb-3">
+                                <i class="ti ti-2fa"></i>
+                                {{ 'account.twoFactor.action.reconfigure'|trans }}
+                            </button>
+                        </form>
 
-                        <a href="{{ path('account_two_factor_reset_backup_codes') }}" class="btn btn-light w-100 mb-3">
-                            <i class="ti ti-repeat"></i>
-                            {{ 'account.twoFactor.action.resetBackupCodes'|trans }}
-                        </a>
+                        <form action="{{ path('account_two_factor_reset_backup_codes') }}" method="POST">
+                            <input type="hidden" name="tfa-token" value="{{ csrf_token('reset_backup_codes') }}"/>
+                            <button type="submit" class="btn btn-light w-100 mb-3">
+                                <i class="ti ti-repeat"></i>
+                                {{ 'account.twoFactor.action.resetBackupCodes'|trans }}
+                            </button>
+                        </form>
 
-                        <a href="{{ path('account_two_factor_disable') }}" class="btn btn-danger w-100">
-                            <i class="ti ti-circle-x"></i>
-                            {{ 'account.twoFactor.action.disable'|trans }}
-                        </a>
+                        <form action="{{ path('account_two_factor_disable') }}" method="POST">
+                            <input type="hidden" name="tfa-token" value="{{ csrf_token('disable_2fa') }}"/>
+                            <button type="submit" class="btn btn-danger w-100">
+                                <i class="ti ti-circle-x"></i>
+                                {{ 'account.twoFactor.action.disable'|trans }}
+                            </button>
+                        </form>
                     </div>
                 </div>
             </div>
