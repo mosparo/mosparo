@@ -45,8 +45,8 @@
                                     {{ 'unit.characters'|trans }}
                                 </span>
                             </div>
-                            {{ form_help(form.passwordMinLength) }}
                             {{ form_errors(form.passwordMinLength) }}
+                            {{ form_help(form.passwordMinLength) }}
                         </div>
 
                         {{ form_row(form.passwordMinStrength) }}
@@ -97,12 +97,30 @@
                         {% endif %}
                     </div>
                 </div>
-                <div class="card">
+                <div class="card mb-3">
                     <div class="card-header">
                         <h3 class="card-title">{{ 'administration.authentication.generalSettings.localAuthSource.title'|trans }}</h3>
                     </div>
                     <div class="card-body">
                         {{ form_row(form.disableLocalAuthSource) }}
+                    </div>
+                </div>
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h3 class="card-title">{{ 'administration.authentication.generalSettings.session.title'|trans }}</h3>
+                    </div>
+                    <div class="card-body">
+                        <div>
+                            {{ form_label(form.maxSessionDuration) }}
+                            <div class="input-group mb-2">
+                                {{ form_widget(form.maxSessionDuration) }}
+                                <span class="input-group-text">
+                                    {{ 'unit.minutes'|trans }}
+                                </span>
+                            </div>
+                            {{ form_errors(form.maxSessionDuration) }}
+                            {{ form_help(form.maxSessionDuration) }}
+                        </div>
                     </div>
                 </div>
             </div>

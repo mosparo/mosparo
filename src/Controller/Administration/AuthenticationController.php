@@ -96,6 +96,7 @@ class AuthenticationController extends AbstractController
             'enforceTwoFactorAuthentication' => $environmentConfig['authentication_enforce_two_factor_authentication'] ?? false,
             'enforcePasskeyAuthentication' => $environmentConfig['authentication_enforce_passkey_authentication'] ?? false,
             'disableLocalAuthSource' => $environmentConfig['authentication_disable_local_auth_source'] ?? false,
+            'maxSessionDuration' => $environmentConfig['authentication_max_session_duration'] ?? 120, // In minutes
         ];
 
         $formBuilder = $this->createFormBuilder($config, ['translation_domain' => 'mosparo'])
@@ -133,6 +134,14 @@ class AuthenticationController extends AbstractController
                 'help' => 'administration.authentication.generalSettings.form.disableLocalAuthSourceHelp',
                 'required' => false,
             ])
+            ->add('maxSessionDuration', IntegerType::class, [
+                'label' => 'administration.authentication.generalSettings.form.maxSessionDuration',
+                'help' => 'administration.authentication.generalSettings.form.maxSessionDurationHelp',
+                'attr' => ['class' => 'text-end'],
+                'constraints' => [
+                    new Range(min: 5, max: 1440),
+                ],
+            ])
         ;
 
         if ($this->configHelper->getEnvironmentConfigValue('mosparo_webauthn_rp_id') !== false) {
@@ -151,6 +160,7 @@ class AuthenticationController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $configValues = [
                 'authentication_disable_local_auth_source' => $form->get('disableLocalAuthSource')->getData(),
+                'authentication_max_session_duration' => $form->get('maxSessionDuration')->getData(),
             ];
 
             if (!$configValues['authentication_disable_local_auth_source']) {

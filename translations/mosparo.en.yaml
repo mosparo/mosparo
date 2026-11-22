@@ -1587,6 +1587,9 @@ administration:
       localAuthSource:
         title: Local auth source
 
+      session:
+        title: Session
+
       form:
         passwordMinLength: Minimum length of the password
         passwordMinLengthHelp: Specify the minimum length of the user's password.
@@ -1600,6 +1603,8 @@ administration:
         enforcePasskeyAuthenticationHelp: Enforce that every local user sets up passkey authentication on their first or next login.
         disableLocalAuthSource: Disable local auth source
         disableLocalAuthSourceHelp: Disable the local user database. All users have to use an OIDC client to authenticate.
+        maxSessionDuration: Maximum session duration
+        maxSessionDurationHelp: Defines the maximum session duration in minutes between 5 and 1440 minutes (24 hours). After this time, the session will be ended, even if the user is active.
 
       message:
         savedSuccessfully: The general authentication settings were saved successfully.
