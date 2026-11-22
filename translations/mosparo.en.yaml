@@ -1604,7 +1604,7 @@ administration:
         disableLocalAuthSource: Disable local auth source
         disableLocalAuthSourceHelp: Disable the local user database. All users have to use an OIDC client to authenticate.
         maxSessionDuration: Maximum session duration
-        maxSessionDurationHelp: Defines the maximum session duration in minutes between 5 and 1440 minutes (24 hours). After this time, the session will be ended, even if the user is active.
+        maxSessionDurationHelp: Defines the maximum session duration between 5 and 1440 minutes (24 hours). After this time, the session will be ended, even if the user is active. The start point of the session is the time at which the user logged in.
 
       message:
         savedSuccessfully: The general authentication settings were saved successfully.

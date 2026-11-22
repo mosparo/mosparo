@@ -6,6 +6,7 @@ use Mosparo\Form\OidcClientFormType;
 use Mosparo\Helper\ConfigHelper;
 use Mosparo\Helper\PasswordHelper;
 use Mosparo\Security\Oidc\OidcManager;
+use Mosparo\Subscriber\AuthenticationSubscriber;
 use Mosparo\UserInterface\GridTable\Adapter\ArrayAdapter;
 use Mosparo\UserInterface\GridTable\Column;
 use Mosparo\UserInterface\GridTable\Factory;
@@ -96,7 +97,7 @@ class AuthenticationController extends AbstractController
             'enforceTwoFactorAuthentication' => $environmentConfig['authentication_enforce_two_factor_authentication'] ?? false,
             'enforcePasskeyAuthentication' => $environmentConfig['authentication_enforce_passkey_authentication'] ?? false,
             'disableLocalAuthSource' => $environmentConfig['authentication_disable_local_auth_source'] ?? false,
-            'maxSessionDuration' => $environmentConfig['authentication_max_session_duration'] ?? 120, // In minutes
+            'maxSessionDuration' => $environmentConfig['authentication_max_session_duration'] ?? AuthenticationSubscriber::DEFAULT_SESSION_DURATION, // In minutes
         ];
 
         $formBuilder = $this->createFormBuilder($config, ['translation_domain' => 'mosparo'])
