@@ -41,7 +41,7 @@ class AccessDeniedHandler implements AccessDeniedHandlerInterface
             $route = $request->attributes->get('_route');
 
             if ($request->getMethod() === 'GET') {
-                $this->saveTargetPath($request->getSession(), 'main', $this->router->generate($route, $request->attributes->get('_route_params')));
+                $this->saveTargetPath($request->getSession(), 'main', $this->router->generate($route, $request->attributes->get('_route_params', [])));
             } else if ($request->attributes->has('_reauth_target_route')) {
                 // POST requests cannot be repeated after the reauthentication, so we return to the page with the form
                 $this->saveTargetPath($request->getSession(), 'main', $this->router->generate($request->attributes->get('_reauth_target_route')));
