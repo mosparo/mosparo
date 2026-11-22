@@ -72,6 +72,12 @@
 
                             <div class="mt-3">
                                 {{ form_widget(form.sendPasswordResetEmail) }}
+
+                                {% if not canUseResetPasswordFunctionality %}
+                                    <div class="alert alert-warning">
+                                        {{ 'administration.user.form.info.mosparoUrlNotConfigured'|trans }}
+                                    </div>
+                                {% endif %}
                             </div>
                         </div>
 

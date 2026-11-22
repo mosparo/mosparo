@@ -27,8 +27,8 @@
                         <table class="email-content" width="100%" cellpadding="0" cellspacing="0" role="presentation">
                             <tr>
                                 <td class="email-masthead">
-                                    <a href="{{ url('dashboard', {}, false) }}" class="f-fallback email-masthead_name">
-                                        <img src="{{ absolute_url(asset('build/images/non_http/mosparo_logo.png')|add_path_prefix) }}" class="mosparo-logo" width="372" height="75">
+                                    <a href="{{ mosparoOrigin ~ path('dashboard', {}, false) }}" class="f-fallback email-masthead_name">
+                                        <img src="{{ mosparoOrigin ~ asset('build/images/non_http/mosparo_logo.png')|add_path_prefix }}" class="mosparo-logo" width="372" height="75">
                                     </a>
                                 </td>
                             </tr>

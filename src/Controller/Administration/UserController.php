@@ -238,7 +238,7 @@ class UserController extends AbstractController
 
             // Send reset email
             if ($sendPasswordResetEmail) {
-                $response = $this->sendPasswordResetEmail($user);
+                $response = $this->sendPasswordResetEmail($user, $request);
 
                 if ($response) {
                     return $response;
@@ -262,6 +262,7 @@ class UserController extends AbstractController
             'user' => $user,
             'form' => $form->createView(),
             'isNewPassword' => $isNewPassword,
+            'canUseResetPasswordFunctionality' => $this->passwordHelper->canUseResetPasswordFunctionality(),
         ]);
     }
 
@@ -380,7 +381,7 @@ class UserController extends AbstractController
 
             // Send reset email
             if ($sendPasswordResetEmail) {
-                $response = $this->sendPasswordResetEmail($user);
+                $response = $this->sendPasswordResetEmail($user, $request);
 
                 if ($response) {
                     return $response;
@@ -404,6 +405,7 @@ class UserController extends AbstractController
             'user' => $user,
             'form' => $form->createView(),
             'isNewUser' => $isNewUser,
+            'canUseResetPasswordFunctionality' => $this->passwordHelper->canUseResetPasswordFunctionality(),
         ]);
     }
 
@@ -572,10 +574,10 @@ class UserController extends AbstractController
         return false;
     }
 
-    protected function sendPasswordResetEmail(User $user): ?Response
+    protected function sendPasswordResetEmail(User $user, Request $request): ?Response
     {
         try {
-            $this->passwordHelper->sendResetPasswordEmail($user, true);
+            $this->passwordHelper->sendResetPasswordEmail($user, true, false, $request);
         } catch (ResetPasswordExceptionInterface $e) {
             $this->addFlash('error', $this->translator->trans(
                 'administration.user.form.message.errorCreatingResetToken',

@@ -1702,6 +1702,7 @@ administration:
 
       info:
         changeAuthenticationMethod: To change the authentication method, reset the password, two-factor authentication, or passkeys, please use the %linkStart%authentication functionality%linkEnd%.
+        mosparoUrlNotConfigured: The mosparo URL is not configured. To send the email, the URL from your request will be used. Please configure the mosparo URL in the general settings.
 
       message:
         successfullySaved: The user was saved successfully.
@@ -2214,7 +2215,7 @@ password:
       email: Email
 
     message:
-      failedToSendEmail: 'Due to a technical error, the email could not be sent. Please try again later.'
+      notAvailable: The reset password functionality is not available. Please contact the administrator.
 
   email:
     subject: Your password reset request

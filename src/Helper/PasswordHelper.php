@@ -3,10 +3,16 @@
 namespace Mosparo\Helper;
 
 use Mosparo\Entity\User;
+use Mosparo\Exception;
 use Mosparo\Repository\ResetPasswordRequestRepository;
+use Psr\Log\LoggerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Mailer\Exception\TransportException;
 use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Mime\BodyRendererInterface;
 use Symfony\Component\Validator\Constraints\PasswordStrength;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use SymfonyCasts\Bundle\ResetPassword\Exception\ResetPasswordExceptionInterface;
@@ -30,13 +36,21 @@ class PasswordHelper
 
     protected ConfigHelper $configHelper;
 
+    protected BodyRendererInterface $bodyRenderer;
+
+    protected LoggerInterface $logger;
+
+    protected array $deferredEmails = [];
+
     public function __construct(
         ResetPasswordHelperInterface $resetPasswordHelper,
         ResetPasswordRequestRepository $resetPasswordRequestRepository,
         TranslatorInterface $translator,
         MailerInterface $mailer,
         MailHelper $mailHelper,
-        ConfigHelper $configHelper
+        ConfigHelper $configHelper,
+        BodyRendererInterface $bodyRenderer,
+        LoggerInterface $logger
     ) {
         $this->resetPasswordHelper = $resetPasswordHelper;
         $this->resetPasswordRequestRepository = $resetPasswordRequestRepository;
@@ -44,9 +58,11 @@ class PasswordHelper
         $this->mailer = $mailer;
         $this->mailHelper = $mailHelper;
         $this->configHelper = $configHelper;
+        $this->bodyRenderer = $bodyRenderer;
+        $this->logger = $logger;
     }
 
-    public function sendResetPasswordEmail(User $user, $force = false): ResetPasswordToken
+    public function sendResetPasswordEmail(User $user, $force = false, bool $afterResponse = false, ?Request $request = null): ResetPasswordToken
     {
         // If forced, remove all existing requests for this user
         if ($force) {
@@ -58,6 +74,8 @@ class PasswordHelper
                 $this->resetPasswordRequestRepository->removeResetPasswordRequest($resetRequest);
             }
         }
+
+        $mosparoOrigin = $this->findMosparoOrigin(!$afterResponse, $request);
 
         // Create new request
         try {
@@ -74,18 +92,43 @@ class PasswordHelper
             ->context([
                 'resetToken' => $resetToken,
                 'cssCode' => $this->mailHelper->getEmailCssCode(),
+                'mosparoOrigin' => $mosparoOrigin,
             ]);
 
-        try {
-            $this->mailer->send($email);
-        } catch (TransportException $e) {
-            // Remove the reset request again since the mail wasn't sent
-            $this->resetPasswordHelper->removeResetRequest($resetToken->getToken());
+        if ($afterResponse) {
+            $this->bodyRenderer->render($email);
+            $this->deferredEmails[] = $email;
+        } else {
+            try {
+                $this->mailer->send($email);
+            } catch (TransportException $e) {
+                // Remove the reset request again since the mail wasn't sent
+                $this->resetPasswordHelper->removeResetRequest($resetToken->getToken());
 
-            throw $e;
+                $this->logger->error('Password reset email could not be sent: ' . $e->getMessage(), ['exception' => $e]);
+                throw $e;
+            }
         }
 
         return $resetToken;
+    }
+
+    /**
+     * Sends the deferred emails after the response was sent (php-fpm), so that neither the duration of the SMTP
+     * connection nor an SMTP error is visible to the requester.
+     */
+    #[AsEventListener(event: KernelEvents::TERMINATE)]
+    public function sendDeferredEmails(): void
+    {
+        foreach ($this->deferredEmails as $email) {
+            try {
+                $this->mailer->send($email);
+            } catch (\Throwable $e) {
+                $this->logger->error('Deferred password reset email could not be sent: ' . $e->getMessage(), ['exception' => $e]);
+            }
+        }
+
+        $this->deferredEmails = [];
     }
 
     public function getMinimumLength(): int
@@ -101,5 +144,31 @@ class PasswordHelper
     public function blockCompromisedPasswords(): bool
     {
         return (bool) $this->configHelper->getEnvironmentConfigValue('authentication_password_block_compromised', false);
+    }
+
+    public function canUseResetPasswordFunctionality(): bool
+    {
+        return (bool) $this->configHelper->getEnvironmentConfigValue('mosparo_url');
+    }
+
+    protected function findMosparoOrigin(bool $allowFromRequest, ?Request $request = null): string
+    {
+        $url = $this->configHelper->getEnvironmentConfigValue('mosparo_url', null);
+
+        if (!$url && $allowFromRequest && $request) {
+            return $request->getSchemeAndHttpHost();
+        }
+
+        $parsed = parse_url($url);
+        if (!isset($parsed['scheme']) || !isset($parsed['host'])) {
+            throw new Exception('Cannot find a valid URL');
+        }
+
+        $url = $parsed['scheme'] . '://' . $parsed['host'];
+        if ($parsed['port'] ?? false) {
+            $url .= ':' . $parsed['port'];
+        }
+
+        return $url;
     }
 }

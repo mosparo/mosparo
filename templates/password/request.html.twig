@@ -13,7 +13,8 @@
 
     <p class="text-muted mb-4">{{ 'password.request.intro'|trans }}</p>
 
-    {{ form_start(requestForm) }}
+    {% if canUseResetPasswordFunctionality %}
+        {{ form_start(requestForm) }}
         {{ form_row(requestForm.email) }}
 
         <div class="form-footer">
@@ -22,5 +23,10 @@
                 {{ 'password.request.action'|trans }}
             </button>
         </div>
-    {{ form_end(requestForm) }}
+        {{ form_end(requestForm) }}
+    {% else %}
+        <div class="alert alert-danger">
+            {{ 'password.request.message.notAvailable'|trans }}
+        </div>
+    {% endif %}
 {% endblock %}
