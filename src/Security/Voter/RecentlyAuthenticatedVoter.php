@@ -2,7 +2,6 @@
 
 namespace Mosparo\Security\Voter;
 
-use DateInterval;
 use DateTime;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
