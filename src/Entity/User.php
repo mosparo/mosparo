@@ -209,7 +209,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
      */
     public function isBackupCode(string $code): bool
     {
-        return in_array($code, $this->backupCodes, true);
+        return in_array($code, $this->backupCodes ?? [], true);
     }
 
     /**
@@ -219,7 +219,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
      */
     public function invalidateBackupCode(string $code): void
     {
-        $key = array_search($code, $this->backupCodes, true);
+        $key = array_search($code, $this->backupCodes ?? [], true);
         if ($key !== false){
             unset($this->backupCodes[$key]);
         }
@@ -232,7 +232,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
      */
     public function addBackupCode(string $backUpCode): void
     {
-        if (!in_array($backUpCode, $this->backupCodes)) {
+        if (!in_array($backUpCode, $this->backupCodes ?? [])) {
             $this->backupCodes[] = $backUpCode;
         }
     }
