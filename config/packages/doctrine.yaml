@@ -13,7 +13,7 @@ doctrine:
         schema_filter: ~^(?!sessions)~
 
         types:
-            encrypted: 'Gracious\DoctrineEncryptionBundle\Type\Encrypted'
+            encrypted: 'Mosparo\Doctrine\Type\Encrypted'
             encryptedJson: 'Mosparo\Doctrine\Type\EncryptedJson'
             encryptedArrayCollection: 'Gracious\DoctrineEncryptionBundle\Type\EncryptedArrayCollection'
             hashed: 'Gracious\DoctrineEncryptionBundle\Type\Hashed'

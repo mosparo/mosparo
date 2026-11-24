@@ -39,7 +39,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
     #[ORM\Column(type: 'string', nullable: true)]
     private ?string $password;
 
-    #[ORM\Column(name: 'googleAuthenticatorSecret', type: 'string', nullable: true)]
+    #[ORM\Column(name: 'googleAuthenticatorSecret', type: 'encrypted', nullable: true)]
     private ?string $googleAuthenticatorSecret = null;
 
     #[ORM\Column(type: 'encryptedJson')]
