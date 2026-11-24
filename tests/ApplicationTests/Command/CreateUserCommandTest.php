@@ -4,6 +4,7 @@ namespace Mosparo\Tests\ApplicationTests\Command;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Mosparo\Entity\User;
+use Mosparo\Enum\AuthSource;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Console\Command\Command;
@@ -340,5 +341,127 @@ class CreateUserCommandTest extends KernelTestCase
         $user = $this->findUser('update-user-without-any-option-but-with-interactive@mosparo.test');
 
         $this->assertTrue(self::getContainer()->get(UserPasswordHasherInterface::class)->isPasswordValid($user, 'otherMosparoPassword'));
+    }
+
+    public function testCreateUserFailsIfPasswordAndOidcAuthMethodIsSet(): void
+    {
+        $commandTester = $this->createCommandTester();
+
+        $returnCode = $commandTester->execute([
+            'email' => 'existing-user-oidc@mosparo.test',
+            '--password' => 'mosparoPassword',
+            '--auth-method' => 'oidc_mosparo-test',
+        ]);
+        $this->assertEquals(Command::FAILURE, $returnCode);
+        $this->assertStringContainsString('cannot set a password for an OIDC user', $commandTester->getDisplay());
+    }
+
+    public function testUpdateUserFailsIfAuthMethodIsSet(): void
+    {
+        $commandTester = $this->createCommandTester();
+
+        $returnCode = $commandTester->execute([
+            'email' => 'existing-user-with-auth-method@mosparo.test',
+            '--password' => 'mosparoPassword',
+            '--auth-method' => 'password',
+        ]);
+        $this->assertEquals(Command::SUCCESS, $returnCode);
+
+        $returnCode = $commandTester->execute([
+            'email' => 'existing-user-with-auth-method@mosparo.test',
+            '--auth-method' => 'oidc_mosparo-test',
+            '--update' => true,
+        ]);
+
+        $this->assertEquals(Command::FAILURE, $returnCode);
+        $this->assertStringContainsString('You cannot change the auth method of a user with this command', $commandTester->getDisplay());
+
+        $user = $this->findUser('existing-user-with-auth-method@mosparo.test');
+
+        $this->assertTrue(self::getContainer()->get(UserPasswordHasherInterface::class)->isPasswordValid($user, 'mosparoPassword'));
+    }
+
+    public function testCreateUserWithOidc(): void
+    {
+        $commandTester = $this->createCommandTester();
+
+        $returnCode = $commandTester->execute([
+            'email' => 'create-user-with-oidc@mosparo.test',
+            '--auth-method' => 'oidc_mosparo-test',
+        ]);
+
+        $this->assertEquals(Command::SUCCESS, $returnCode);
+        $this->assertStringContainsString('Created the user "create-user-with-oidc@mosparo.test"', $commandTester->getDisplay());
+
+        $user = $this->findUser('create-user-with-oidc@mosparo.test');
+
+        $this->assertNotNull($user);
+        $this->assertEquals(['ROLE_USER'], $user->getRoles());
+        $this->assertEquals(AuthSource::REMOTE_OIDC, $user->getAuthSource());
+        $this->assertEquals('oidc_oidc0', $user->getAuthMethod());
+    }
+
+    public function testCreateUserWithOidcChangePassword(): void
+    {
+        $commandTester = $this->createCommandTester();
+
+        $returnCode = $commandTester->execute([
+            'email' => 'create-user-with-oidc-change-password@mosparo.test',
+            '--auth-method' => 'oidc_mosparo-test',
+        ]);
+
+        $this->assertEquals(Command::SUCCESS, $returnCode);
+        $this->assertStringContainsString('Created the user "create-user-with-oidc-change-password@mosparo.test"', $commandTester->getDisplay());
+
+        $returnCode = $commandTester->execute([
+            'email' => 'create-user-with-oidc-change-password@mosparo.test',
+            '--password' => 'otherMosparoPassword',
+            '--update' => true,
+        ]);
+
+        $this->assertEquals(Command::FAILURE, $returnCode);
+        $this->assertStringContainsString('You cannot change the password of a user that does not use a password', $commandTester->getDisplay());
+
+        self::getContainer()->get(EntityManagerInterface::class)->clear();
+
+        $user = $this->findUser('create-user-with-oidc-change-password@mosparo.test');
+
+        $this->assertNotNull($user);
+        $this->assertEquals(['ROLE_USER'], $user->getRoles());
+        $this->assertNull($user->getPassword());
+        $this->assertEquals(AuthSource::REMOTE_OIDC, $user->getAuthSource());
+        $this->assertEquals('oidc_oidc0', $user->getAuthMethod());
+    }
+
+    public function testCreateUserWithOidcChangeRole(): void
+    {
+        $commandTester = $this->createCommandTester();
+
+        $returnCode = $commandTester->execute([
+            'email' => 'create-user-with-oidc-change-role@mosparo.test',
+            '--auth-method' => 'oidc_mosparo-test',
+        ]);
+
+        $this->assertEquals(Command::SUCCESS, $returnCode);
+        $this->assertStringContainsString('Created the user "create-user-with-oidc-change-role@mosparo.test"', $commandTester->getDisplay());
+
+        $returnCode = $commandTester->execute([
+            'email' => 'create-user-with-oidc-change-role@mosparo.test',
+            '--role' => ['ROLE_ADMIN'],
+            '--update' => true,
+        ]);
+
+        $this->assertEquals(Command::SUCCESS, $returnCode);
+        $this->assertStringContainsString('Updated the user "create-user-with-oidc-change-role@mosparo.test" with the roles', $commandTester->getDisplay());
+
+        self::getContainer()->get(EntityManagerInterface::class)->clear();
+
+        $user = $this->findUser('create-user-with-oidc-change-role@mosparo.test');
+
+        $this->assertNotNull($user);
+        $this->assertEqualsCanonicalizing(['ROLE_USER', 'ROLE_ADMIN'], $user->getRoles());
+        $this->assertNull($user->getPassword());
+        $this->assertEquals(AuthSource::REMOTE_OIDC, $user->getAuthSource());
+        $this->assertEquals('oidc_oidc0', $user->getAuthMethod());
     }
 }

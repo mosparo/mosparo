@@ -4,6 +4,8 @@ namespace Mosparo\Command;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Mosparo\Entity\User;
+use Mosparo\Enum\AuthSource;
+use Mosparo\Security\Oidc\OidcManager;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -30,13 +32,16 @@ class CreateUserCommand extends Command
 
     protected ValidatorInterface $validator;
 
-    public function __construct(EntityManagerInterface $entityManager, UserPasswordHasherInterface $userPasswordHasher, ValidatorInterface $validator)
+    protected OidcManager $oidcManager;
+
+    public function __construct(EntityManagerInterface $entityManager, UserPasswordHasherInterface $userPasswordHasher, ValidatorInterface $validator, OidcManager $oidcManager)
     {
         parent::__construct();
 
         $this->entityManager = $entityManager;
         $this->userPasswordHasher = $userPasswordHasher;
         $this->validator = $validator;
+        $this->oidcManager = $oidcManager;
     }
 
     protected function configure(): void
@@ -46,9 +51,10 @@ class CreateUserCommand extends Command
             ->setHelp('The command creates a user without the setup wizard or the administration interface, so that an installation can be prepared in an automated deployment.')
             ->addArgument('email', InputArgument::REQUIRED, 'The email address of the user, which is also the username.')
 
-            ->addOption('password', null, InputOption::VALUE_REQUIRED, 'The password of the user. The command asks for the password if it is needed and neither this option nor --password-from-stdin is used.')
+            ->addOption('password', null, InputOption::VALUE_REQUIRED, 'The password of the user. The command asks for the password if it is needed and neither this option nor --password-from-stdin is used and the auth method is not OIDC.')
             ->addOption('password-from-stdin', null, InputOption::VALUE_NONE, 'Read the password from the standard input instead of the --password option.')
             ->addOption('role', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, sprintf('The role of the user, usable multiple times (available roles: %s). Every user gets ROLE_USER. Without this option, a new user gets only ROLE_USER, and --update keeps the existing roles.', implode(', ', self::AVAILABLE_ROLES)))
+            ->addOption('auth-method', null, InputOption::VALUE_REQUIRED, 'Sets the auth method for a new user. This option can only be used when creating a new user. Possible values: "password" or "oidc_{alias}".')
             ->addOption('update', null, InputOption::VALUE_NONE, 'Update an existing user instead of stopping with an error. The password is changed if --password or --password-from-stdin is used, and the roles if --role is used. Without any of these options, the command asks for a new password.')
         ;
     }
@@ -62,13 +68,16 @@ class CreateUserCommand extends Command
 
         $user = $userRepository->findOneBy(['email' => $email]);
         $isNewUser = ($user === null);
+        $authMethod = $input->getOption('auth-method');
 
         // A new user always needs a password. An update changes the password only if a password option is used, or if
         // no role is given either, because then the password is the only thing that can be updated.
+        $receivedNewPassword = $input->getOption('password') !== null
+            || $input->getOption('password-from-stdin');
+        $askForNewPassword = !$input->getOption('role');
         $changePassword = $isNewUser
-            || $input->getOption('password') !== null
-            || $input->getOption('password-from-stdin')
-            || !$input->getOption('role');
+            || $receivedNewPassword
+            || $askForNewPassword;
 
         if (!$isNewUser && !$input->getOption('update')) {
             $output->writeln($formatter->formatBlock([sprintf('The user "%s" exists already. Use --update to change the password or the roles of this user.', $email)], 'error', true));
@@ -76,9 +85,54 @@ class CreateUserCommand extends Command
             return Command::FAILURE;
         }
 
+        if (!$isNewUser && $authMethod) {
+            $output->writeln($formatter->formatBlock(['You cannot change the auth method of a user with this command. Please use mosparo:user:update-auth-method.'], 'error', true));
+
+            return Command::FAILURE;
+        }
+
+        if (!$isNewUser && $changePassword && $user->getAuthMethod() !== 'password') {
+            $output->writeln($formatter->formatBlock(['You cannot change the password of a user that does not use a password as the authentication method. Please use mosparo:user:update-auth-method.'], 'error', true));
+
+            return Command::FAILURE;
+        }
+
+        $isOidcAuthMethod = $authMethod && str_starts_with($authMethod, 'oidc_');
+        if ($receivedNewPassword && $isOidcAuthMethod) {
+            $output->writeln($formatter->formatBlock(['You cannot set a password for an OIDC user. Please use either of the password options or the auth method.'], 'error', true));
+
+            return Command::FAILURE;
+        }
+
         if ($isNewUser) {
             $user = new User();
             $user->setEmail($email);
+
+            if ($authMethod) {
+                if ($isOidcAuthMethod) {
+                    $user->setAuthSource(AuthSource::REMOTE_OIDC);
+
+                    $oidcClient = $this->oidcManager->getOidcClientForAuthMethod($authMethod, true);
+                    if (!$oidcClient) {
+                        $output->writeln($formatter->formatBlock(['The specified auth method is not valid since no OIDC client is found.'], 'error', true));
+
+                        return Command::FAILURE;
+                    }
+
+                    $authMethod = 'oidc_' . $oidcClient->getKey();
+                    $changePassword = false;
+                } else if ($authMethod === 'password') {
+                    $user->setAuthSource(AuthSource::LOCAL);
+                } else {
+                    $output->writeln($formatter->formatBlock(['Invalid auth method. Allowed values are "password" or "oidc_{alias}".'], 'error', true));
+
+                    return Command::FAILURE;
+                }
+            } else {
+                $authMethod = 'password';
+            }
+
+            $user->setAuthMethod($authMethod);
         }
 
         try {
