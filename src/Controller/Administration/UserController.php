@@ -9,6 +9,7 @@ use Mosparo\Enum\AuthSource;
 use Mosparo\Form\PasswordFormType;
 use Mosparo\Helper\ConfigHelper;
 use Mosparo\Helper\PasswordHelper;
+use Mosparo\Helper\WebauthnHelper;
 use Mosparo\Repository\WebauthnCredentialRepository;
 use Mosparo\Security\Oidc\OidcManager;
 use Mosparo\UserInterface\GridTable\Adapter\OrmAdapter;
@@ -130,7 +131,7 @@ class UserController extends AbstractController
     }
 
     #[Route('/{id}/auth-method', name: 'administration_user_auth_method')]
-    public function modifyAuthMethod(Request $request, User $user): Response
+    public function modifyAuthMethod(Request $request, WebauthnHelper $webauthnHelper, User $user): Response
     {
         $options = [];
         if ($user->getAuthSource() === AuthSource::LOCAL) {
@@ -198,7 +199,7 @@ class UserController extends AbstractController
                     : 'administration.user.authMethod.message.successfullyPasswordReset'
                 ;
 
-                $this->resetWebauthnKeys($user);
+                $webauthnHelper->resetWebauthnKeys($user);
                 $user->setUserHandle(null);
 
                 $successMessage = match($action) {
@@ -225,7 +226,7 @@ class UserController extends AbstractController
                 $user->setGoogleAuthenticatorSecret(null);
                 $user->resetBackupCodes();
 
-                $this->resetWebauthnKeys($user);
+                $webauthnHelper->resetWebauthnKeys($user);
                 $user->setUserHandle(null);
 
                 $successMessage = match($action) {
@@ -410,7 +411,7 @@ class UserController extends AbstractController
     }
 
     #[Route('/{id}/delete', name: 'administration_user_delete')]
-    public function delete(Request $request, User $user): Response
+    public function delete(Request $request, WebauthnHelper $webauthnHelper, User $user): Response
     {
         if ($user->getId() === $this->getUser()->getId()) {
             $session = $request->getSession();
@@ -443,7 +444,7 @@ class UserController extends AbstractController
                     $this->entityManager->remove($projectMembership);
                 }
 
-                $this->resetWebauthnKeys($user);
+                $webauthnHelper->resetWebauthnKeys($user);
 
                 $this->entityManager->remove($user);
                 $this->entityManager->flush();
@@ -597,19 +598,6 @@ class UserController extends AbstractController
         }
 
         return null;
-    }
-
-    protected function resetWebauthnKeys(User $user): void
-    {
-        if (!$user->getUserHandle()) {
-            return;
-        }
-
-        $credentials = $this->webauthnCredentialRepository->findBy(['userHandle' => $user->getUserHandle()]);
-
-        foreach ($credentials as $credential) {
-            $this->entityManager->remove($credential);
-        }
     }
 
     protected function isLocalAuthAllowed(): bool
