@@ -5,6 +5,7 @@ namespace Mosparo\Command;
 use Doctrine\ORM\EntityManagerInterface;
 use Mosparo\Entity\User;
 use Mosparo\Enum\AuthSource;
+use Mosparo\Helper\PasswordHelper;
 use Mosparo\Security\Oidc\OidcManager;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -21,10 +22,6 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 class CreateUserCommand extends Command
 {
     const AVAILABLE_ROLES = ['ROLE_USER', 'ROLE_ADMIN', 'ROLE_CAN_CREATE_PROJECTS'];
-
-    const MINIMUM_PASSWORD_LENGTH = 8;
-
-    const MAXIMUM_PASSWORD_LENGTH = 4096;
 
     protected EntityManagerInterface $entityManager;
 
@@ -238,8 +235,8 @@ class CreateUserCommand extends Command
 
         // The password form counts the characters of the password as well, not the bytes.
         $passwordLength = mb_strlen($password);
-        if ($passwordLength < self::MINIMUM_PASSWORD_LENGTH || $passwordLength > self::MAXIMUM_PASSWORD_LENGTH) {
-            throw new \InvalidArgumentException(sprintf('The password must be between %d and %d characters long.', self::MINIMUM_PASSWORD_LENGTH, self::MAXIMUM_PASSWORD_LENGTH));
+        if ($passwordLength < PasswordHelper::MINIMUM_PASSWORD_LENGTH || $passwordLength > PasswordHelper::MAXIMUM_PASSWORD_LENGTH) {
+            throw new \InvalidArgumentException(sprintf('The password must be between %d and %d characters long.', PasswordHelper::MINIMUM_PASSWORD_LENGTH, PasswordHelper::MAXIMUM_PASSWORD_LENGTH));
         }
 
         return $password;

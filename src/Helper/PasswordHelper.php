@@ -23,6 +23,8 @@ class PasswordHelper
 {
     const DEFAULT_MIN_LENGTH = 12;
     const DEFAULT_MIN_STRENGTH = PasswordStrength::STRENGTH_MEDIUM;
+    const MINIMUM_PASSWORD_LENGTH = 8;
+    const MAXIMUM_PASSWORD_LENGTH = 4096;
 
     protected ResetPasswordHelperInterface $resetPasswordHelper;
 
