@@ -11,7 +11,7 @@ ENV MOSPARO_ENABLE_CRON=1
 
 # mosparo related
 ENV MOSPARO_UPDATES_ENABLED=0
-ENV TRUSTED_PROXIES='127.0.0.1,REMOTE_ADDR'
+ENV TRUSTED_PROXIES='127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7'
 
 # OCI annotations to image
 LABEL org.opencontainers.image.authors="mosparo Core Developers" \
