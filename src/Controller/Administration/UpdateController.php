@@ -234,6 +234,11 @@ class UpdateController extends AbstractController
             return $this->redirectToRoute('administration_update_overview');
         }
 
+        // Add the base path to fix the URL for prefixed mosparo installations.
+        if ($request->getBasePath()) {
+            $temporaryLogFileUrl = $request->getBasePath() . $temporaryLogFileUrl;
+        }
+
         return $this->render('administration/update/execute.html.twig', [
             'mosparoVersion' => Kernel::VERSION,
             'availableUpdateData' => $availableUpdateData,
