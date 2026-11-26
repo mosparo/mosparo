@@ -6,6 +6,7 @@ use DateTime;
 use DateTimeZone;
 use Doctrine\ORM\EntityManagerInterface;
 use Mosparo\Entity\Project;
+use Mosparo\Helper\ConfigHelper;
 use Mosparo\Helper\DesignHelper;
 use Mosparo\Repository\ProjectRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -15,7 +16,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\HttpFoundation\UrlHelper;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Cache\CacheInterface;
 
 #[Route('/resources')]
@@ -29,16 +29,26 @@ class DynamicResourcesController extends AbstractController
 
     protected UrlHelper $urlHelper;
 
+    protected ConfigHelper $configHelper;
+
     protected CacheInterface $cache;
 
     protected bool $prepareCssFilesInSharedCache;
 
-    public function __construct(EntityManagerInterface $entityManager, ProjectRepository $projectRepository, DesignHelper $designHelper, UrlHelper $urlHelper, CacheInterface $cache, bool $prepareCssFilesInSharedCache)
-    {
+    public function __construct(
+        EntityManagerInterface $entityManager,
+        ProjectRepository $projectRepository,
+        DesignHelper $designHelper,
+        UrlHelper $urlHelper,
+        ConfigHelper $configHelper,
+        CacheInterface $cache,
+        bool $prepareCssFilesInSharedCache
+    ) {
         $this->entityManager = $entityManager;
         $this->projectRepository = $projectRepository;
         $this->designHelper = $designHelper;
         $this->urlHelper = $urlHelper;
+        $this->configHelper = $configHelper;
         $this->cache = $cache;
         $this->prepareCssFilesInSharedCache = $prepareCssFilesInSharedCache;
     }
@@ -112,9 +122,9 @@ class DynamicResourcesController extends AbstractController
 
         $cssFilePath = $this->designHelper->getCssFilePath($project);
         if (file_exists($cssFilePath)) {
-            $resourceUrl = $this->getResourceUrl($project, $projectUuid);
+            $resourceUrl = $this->getResourceUrl($request, $project, $projectUuid);
         } else if ($this->prepareCssFilesInSharedCache) {
-            $resourceUrl = $this->getResourceUrl($project, $projectUuid);
+            $resourceUrl = $this->getResourceUrl($request, $project, $projectUuid);
         } else {
             $resourceUrl = $this->designHelper->getBaseCssFileName();
             $cssFilePath = $this->designHelper->getBuildFilePath($resourceUrl);
@@ -173,12 +183,23 @@ class DynamicResourcesController extends AbstractController
         return $response;
     }
 
-    protected function getResourceUrl(Project $project, string $projectUuid)
+    protected function getResourceUrl(Request $request, Project $project, string $projectUuid): string
     {
-        return $this->generateUrl(
+        $relativeUrlWithPrefix = $this->generateUrl(
             'resources_project_hash_css',
             ['projectUuid' => $projectUuid, 'styleHash' => $project->getConfigValue('designConfigHash')],
-            UrlGeneratorInterface::ABSOLUTE_URL
         );
+
+        $relativeUrl = $relativeUrlWithPrefix;
+        if ($request->getBaseUrl()) {
+            $relativeUrl = substr($relativeUrlWithPrefix, strlen($request->getBaseUrl()));
+        }
+
+        $mosparoUrl = $this->configHelper->getEnvironmentConfigValue('mosparo_url');
+        if ($mosparoUrl) {
+            return rtrim($mosparoUrl, '/') . $relativeUrl;
+        }
+
+        return $relativeUrlWithPrefix;
     }
 }
