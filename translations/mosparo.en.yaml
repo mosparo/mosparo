@@ -2173,6 +2173,7 @@ security:
     emailLabel: Email address
     passwordLabel: Password
     loading: Authenticating… Please wait…
+    warningInvalidUrl: You requested the login form with the wrong URL. Passkey and OIDC authentication are not available. Use the link below to head over to the correct URL.
 
   logout:
     title: Logout

@@ -39,13 +39,24 @@ class SecurityController extends AbstractController
             return new JsonResponse(['unauthorized' => $this->isGranted('IS_AUTHENTICATED_FULLY')]);
         }
 
+        $urlBasedAuthMethodsAvailable = true;
         $mosparoUrl = $configHelper->getEnvironmentConfigValue('mosparo_url');
+        $correctLoginUrl = null;
         if ($request->getMethod() === 'GET' && $mosparoUrl) {
-            $mainHostname = parse_url($mosparoUrl, PHP_URL_HOST);
+            $mosparoUrl = rtrim($mosparoUrl, '/');
+            $comparableMosparoUrl = substr(mb_strtolower($mosparoUrl), strpos($mosparoUrl, '://') + 3);
+            $baseUrl = mb_strtolower(rtrim($request->getHttpHost() . $request->getBaseUrl(), '/'));
 
-            if (mb_strtolower($mainHostname) !== mb_strtolower($request->getHost())) {
-                $newUrl = rtrim($mosparoUrl, '/') . $request->getPathInfo() . (($request->getQueryString()) ? '?' . $request->getQueryString() : '');
-                return $this->redirect($newUrl);
+            if ($comparableMosparoUrl !== $baseUrl) {
+                $urlBasedAuthMethodsAvailable = false;
+
+                $relativeUrlWithPrefix = $this->generateUrl('security_login');
+                $relativeUrl = $relativeUrlWithPrefix;
+                if ($request->getBaseUrl()) {
+                    $relativeUrl = substr($relativeUrlWithPrefix, strlen($request->getBaseUrl()));
+                }
+
+                $correctLoginUrl = $mosparoUrl . $relativeUrl;
             }
         }
 
@@ -59,7 +70,9 @@ class SecurityController extends AbstractController
             'last_username' => $lastUsername,
             'error' => $error,
             'oidcClients' => $oidcManager->getEnabledClients(),
-            'isWebauthnAvailable' => ($configHelper->getEnvironmentConfigValue('mosparo_webauthn_rp_id') !== false),
+            'urlBasedAuthMethodsAvailable' => $urlBasedAuthMethodsAvailable,
+            'correctLoginUrl' => $correctLoginUrl,
+            'isWebauthnAvailable' => ($urlBasedAuthMethodsAvailable && $configHelper->getEnvironmentConfigValue('mosparo_webauthn_rp_id') !== false),
         ]);
     }
 

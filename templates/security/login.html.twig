@@ -61,14 +61,27 @@
             </button>
         </div>
 
-        {% for client in oidcClients %}
-            <a href="{{ path('login_oidc', {'alias': client.alias}) }}" class="btn btn-oidc-client-login w-100 mt-3">
-                {% if client.iconUrl %}
-                    <img src="{{ client.iconUrl }}" class="oidc-client-icon" alt="">
-                {% endif %}
-                {{ 'action.authenticateWithOidc'|trans({ '%name%': client.name }) }}
-            </a>
-        {% endfor %}
+        {% if urlBasedAuthMethodsAvailable %}
+            {% for client in oidcClients %}
+                <a href="{{ path('login_oidc', {'alias': client.alias}) }}" class="btn btn-oidc-client-login w-100 mt-3">
+                    {% if client.iconUrl %}
+                        <img src="{{ client.iconUrl }}" class="oidc-client-icon" alt="">
+                    {% endif %}
+                    {{ 'action.authenticateWithOidc'|trans({ '%name%': client.name }) }}
+                </a>
+            {% endfor %}
+        {% else %}
+            <div class="alert alert-warning mt-3 mb-0">
+                <div>
+                    <p>
+                        {{ 'security.login.warningInvalidUrl'|trans }}
+                    </p>
+                    <p>
+                        <a href="{{ correctLoginUrl }}">{{ correctLoginUrl }}</a>
+                    </p>
+                </div>
+            </div>
+        {% endif %}
 
         {% if isWebauthnAvailable %}
             <button type="button" id="login-with-passkey" class="btn btn-yellow w-100 mt-3 d-none">
