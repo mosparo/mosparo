@@ -86,6 +86,7 @@ class ProjectSubscriber implements EventSubscriberInterface
         }
 
         $activeProject = null;
+        $projectRequired = $request->attributes->has('_projectId');
         $projectRepository = $this->entityManager->getRepository(Project::class);
 
         if (strpos($activeRoute, 'frontend_api_') === 0) {
@@ -158,12 +159,6 @@ class ProjectSubscriber implements EventSubscriberInterface
         } else if ($this->security->getToken() && $this->security->isGranted('IS_AUTHENTICATED_FULLY')) {
             $session = $request->getSession();
 
-            // Ignore all requests for general routes like project management, account or administration
-            $abortRequest = true;
-            if (preg_match('/^(project|account|security|password|administration|cron_jobs)_|(webauthn)./', $activeRoute) && $activeRoute !== 'project_dashboard') {
-                $abortRequest = false;
-            }
-
             $activeProjectId = false;
 
             if ($request->attributes->has('_projectId')) {
@@ -185,7 +180,7 @@ class ProjectSubscriber implements EventSubscriberInterface
 
             // If the project does not exist we have to clean the session value and return to the project list
             if ($activeProject === null || (!$this->security->isGranted('ROLE_ADMIN') && !$activeProject->isProjectMember($this->security->getUser()))) {
-                if ($abortRequest) {
+                if ($projectRequired) {
                     $event->setResponse(new RedirectResponse($this->router->generate('project_list_root')));
                 }
 
@@ -199,9 +194,11 @@ class ProjectSubscriber implements EventSubscriberInterface
         $this->projectHelper->setActiveProject($activeProject);
 
         // Check if the user has access to the active route
-        $result = $this->checkAccess($request, $activeRoute);
-        if ($result !== null) {
-            $event->setResponse($result);
+        if ($projectRequired) {
+            $result = $this->checkAccess($request, $activeRoute);
+            if ($result !== null) {
+                $event->setResponse($result);
+            }
         }
     }
 
@@ -209,9 +206,13 @@ class ProjectSubscriber implements EventSubscriberInterface
     {
         $checkForProject = $this->projectHelper->getActiveProject();
         $managerRoutes = [
-            'project_create_wizard_design' => ProjectMember::ROLE_OWNER,
-            'project_create_wizard_security' => ProjectMember::ROLE_OWNER,
-            'project_create_wizard_connection' => ProjectMember::ROLE_OWNER,
+            'project_dashboard' => ProjectMember::ROLE_READER,
+            'project_dashboard_with_range' => ProjectMember::ROLE_READER,
+            'submission_list' => ProjectMember::ROLE_READER,
+            'submission_list_filtered' => ProjectMember::ROLE_READER,
+            'submission_view' => ProjectMember::ROLE_READER,
+            'rules_field_rule_list' => ProjectMember::ROLE_READER,
+            'rules_field_rule_list_filtered' => ProjectMember::ROLE_READER,
             'rules_field_rule_create_choose_type' => ProjectMember::ROLE_EDITOR,
             'rules_field_rule_create_with_type' => ProjectMember::ROLE_EDITOR,
             'rules_field_rule_edit' => ProjectMember::ROLE_EDITOR,
@@ -219,44 +220,36 @@ class ProjectSubscriber implements EventSubscriberInterface
             'rules_field_rule_edit_add_multiple' => ProjectMember::ROLE_EDITOR,
             'rules_field_rule_edit_delete_selected' => ProjectMember::ROLE_EDITOR,
             'rules_field_rule_delete' => ProjectMember::ROLE_EDITOR,
+            'rules_field_rule_load_items' => ProjectMember::ROLE_READER,
+            'rules_field_rule_export_items' => ProjectMember::ROLE_READER,
+            'rules_field_rule_add_value_get_options' => ProjectMember::ROLE_EDITOR,
+            'rules_field_rule_add_value_form' => ProjectMember::ROLE_EDITOR,
+            'rules_submission_rule_list' => ProjectMember::ROLE_READER,
             'rules_submission_rule_configure' => ProjectMember::ROLE_EDITOR,
+            'rule_package_list' => ProjectMember::ROLE_READER,
+            'rule_package_view' => ProjectMember::ROLE_READER,
+            'rule_package_view_filtered' => ProjectMember::ROLE_READER,
+            'rule_package_view_field_rule' => ProjectMember::ROLE_READER,
             'rule_package_add_choose_type' => ProjectMember::ROLE_EDITOR,
             'rule_package_add_with_type' => ProjectMember::ROLE_EDITOR,
             'rule_package_edit' => ProjectMember::ROLE_EDITOR,
             'rule_package_delete' => ProjectMember::ROLE_EDITOR,
-            'settings_general' => ProjectMember::ROLE_OWNER,
-            'settings_advanced' => ProjectMember::ROLE_OWNER,
-            'settings_member_list' => ProjectMember::ROLE_OWNER,
-            'settings_member_add' => ProjectMember::ROLE_OWNER,
-            'settings_member_edit' => ProjectMember::ROLE_OWNER,
-            'settings_member_remove' => ProjectMember::ROLE_OWNER,
-            'settings_security' => ProjectMember::ROLE_OWNER,
-            'settings_security_edit_general' => ProjectMember::ROLE_OWNER,
-            'settings_security_guideline_add' => ProjectMember::ROLE_OWNER,
-            'settings_security_guideline_edit' => ProjectMember::ROLE_OWNER,
-            'settings_security_guideline_remove' => ProjectMember::ROLE_OWNER,
-            'settings_design' => ProjectMember::ROLE_OWNER,
-            'settings_design_switch_mode' => ProjectMember::ROLE_OWNER,
-            'settings_translation_list' => ProjectMember::ROLE_OWNER,
-            'settings_translation_add' => ProjectMember::ROLE_OWNER,
-            'settings_translation_edit' => ProjectMember::ROLE_OWNER,
-            'settings_translation_remove' => ProjectMember::ROLE_OWNER,
-            'settings_reissue_keys' => ProjectMember::ROLE_OWNER,
-            'tools_import' => ProjectMember::ROLE_OWNER,
-            'tools_import_simulate' => ProjectMember::ROLE_OWNER,
+            'rule_package_delete_process' => ProjectMember::ROLE_EDITOR,
+            'rule_package_delete_process_execute' => ProjectMember::ROLE_EDITOR,
+            'rule_package_update_cache_all' => ProjectMember::ROLE_EDITOR,
+            'rule_package_update_cache' => ProjectMember::ROLE_EDITOR,
+            'rule_package_update_cache_execute' => ProjectMember::ROLE_EDITOR,
+            'tools_rule_tester' => ProjectMember::ROLE_READER,
+            'tools_export' => ProjectMember::ROLE_READER,
         ];
 
-        if ($activeRoute === 'rules_field_rule_edit' && $request->getMethod() === 'GET') {
+        if ($request->getMethod() === 'GET') {
             $managerRoutes['rules_field_rule_edit'] = ProjectMember::ROLE_READER;
-        }
-
-        if ($activeRoute === 'rules_submission_rule_configure' && $request->getMethod() === 'GET') {
             $managerRoutes['rules_submission_rule_configure'] = ProjectMember::ROLE_READER;
         }
 
+        // This route is special because this one is not automatically matched by the project-related routes.
         if ($activeRoute === 'project_delete') {
-            $managerRoutes['project_delete'] = ProjectMember::ROLE_OWNER;
-
             $projectId = $request->attributes->getInt('_projectId');
             $projectRepository = $this->entityManager->getRepository(Project::class);
 
@@ -266,17 +259,19 @@ class ProjectSubscriber implements EventSubscriberInterface
             }
         }
 
-        if (isset($managerRoutes[$activeRoute])) {
-            $targetRole = $managerRoutes[$activeRoute];
-            $targetRoles = [$targetRole];
+        $minAllowedRole = $managerRoutes[$activeRoute] ?? ProjectMember::ROLE_OWNER;
+        $allowedRoles = [$minAllowedRole];
 
-            if ($targetRole == ProjectMember::ROLE_EDITOR) {
-                $targetRoles[] = ProjectMember::ROLE_OWNER;
-            }
+        if ($minAllowedRole == ProjectMember::ROLE_READER) {
+            $allowedRoles[] = ProjectMember::ROLE_EDITOR;
+        }
 
-            if (!$this->projectHelper->hasRequiredRole($targetRoles, $checkForProject)) {
-                return new Response($this->twig->render('security/no-access.html.twig'));
-            }
+        if (in_array($minAllowedRole, [ProjectMember::ROLE_READER, ProjectMember::ROLE_EDITOR], true)) {
+            $allowedRoles[] = ProjectMember::ROLE_OWNER;
+        }
+
+        if (!$this->projectHelper->hasRequiredRole($allowedRoles, $checkForProject)) {
+            return new Response($this->twig->render('security/no-access.html.twig'));
         }
 
         return null;
