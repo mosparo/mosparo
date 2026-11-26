@@ -167,7 +167,7 @@
 
             function checkLogFile()
             {
-                jQuery.ajax({
+                $.ajax({
                     type: 'GET',
                     url: '{{ temporaryLogFileUrl }}?_t=' + (new Date()).getTime(),
                     success: function (responseText) {
