@@ -745,8 +745,8 @@ class DesignHelper
                 continue;
             }
 
-            $content = str_replace($result[2] . '#', '/resources/logo.svg?', $content);
-            $content = str_replace($result[2], '/resources/logo.svg', $content);
+            $content = str_replace($result[2] . '#', '../logo.svg?', $content);
+            $content = str_replace($result[2], '../logo.svg', $content);
         }
 
         return $content;
