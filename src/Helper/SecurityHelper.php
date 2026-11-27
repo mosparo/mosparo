@@ -5,7 +5,6 @@ namespace Mosparo\Helper;
 use DateInterval;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
-use Kir\StringUtils\Matching\Wildcards\Pattern;
 use Mosparo\Entity\Delay;
 use Mosparo\Entity\IpLocalization;
 use Mosparo\Entity\Lockout;
@@ -330,8 +329,15 @@ class SecurityHelper
             return true;
         }
 
-        // Otherwise, use the pattern class to match the URL
-        if (Pattern::create($pattern)->match($url)) {
+        // Split the pattern by asterisk (*)
+        $patternParts = explode('*', $pattern);
+
+        // preg_quote every part so we do not use ? or other characters as regular expression character.
+        $patternParts = array_map(fn (string $part) => preg_quote($part, '/'), $patternParts);
+
+        // Build the regular expression pattern with the quoted parts.
+        $regex = '/^' . implode('.*', $patternParts) . '$/';
+        if (preg_match($regex, $url)) {
             return true;
         }
 
