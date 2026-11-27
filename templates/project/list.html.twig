@@ -13,21 +13,6 @@
     </span>
 {% endblock %}
 
-{#{% macro breadcrumbItem(item, first, baseQuery) %}
-    {% if item %}
-        {{ _self.breadcrumbItem(item.parent, false, baseQuery) }}
-        <li class="breadcrumb-item {% if first %}active{% endif %}"><a href="{{ path('project_list_group', baseQuery|merge({'projectGroup': item.id})) }}">{{ item.name }}</a></li>
-    {% else %}
-        <li class="breadcrumb-item {% if first %}active{% endif %}"><a href="{{ path('project_list_root', baseQuery) }}">{{ 'projectGroup.mainGroup'|trans }}</a></li>
-    {% endif %}
-{% endmacro %}
-
-{% block breadcrumbs  %}
-    <ol class="breadcrumb" aria-label="breadcrumbs">
-        {{ _self.breadcrumbItem(projectGroup, true, baseQuery) }}
-    </ol>
-{% endblock %}#}
-
 {% block breadcrumbsContainer %}
     {% if not projectGroup is null %}
         {% set breadcrumbs = breadcrumbs|merge([
