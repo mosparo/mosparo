@@ -4,15 +4,20 @@ namespace Mosparo\Helper;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Mosparo\Entity\ProjectGroup;
+use Mosparo\Entity\User;
 use Mosparo\Twig\Tree\ProjectTreeNode;
+use Symfony\Bundle\SecurityBundle\Security;
 
 class ProjectGroupHelper
 {
     protected EntityManagerInterface $entityManager;
 
-    public function __construct(EntityManagerInterface $entityManager)
+    protected Security $security;
+
+    public function __construct(EntityManagerInterface $entityManager, Security $security)
     {
         $this->entityManager = $entityManager;
+        $this->security = $security;
     }
 
     public function getProjectGroupTree(): array
@@ -35,9 +40,9 @@ class ProjectGroupHelper
         return $root;
     }
 
-    public function getProjectTreeForProjects(array $projects): ProjectTreeNode
+    public function getProjectTreeForProjects(array $projects, ?ProjectTreeNode $root = null): ProjectTreeNode
     {
-        $root = new ProjectTreeNode(null);
+        $root ??= new ProjectTreeNode(null);
 
         foreach ($projects as $project) {
             if ($project->getProjectGroup() !== null) {
@@ -65,8 +70,18 @@ class ProjectGroupHelper
             $this->convertProjectGroupToTreeNode($child, $node);
         }
 
+        // Set the empty flag of the node so users without projects can see if it is empty or not.
+        $node->setEmpty($projectGroup->getProjects()->isEmpty());
+
+        $user = $this->security->getUser();
+        if (!($user instanceof User)) {
+            return;
+        }
+
         foreach ($projectGroup->getProjects() as $project) {
-            $node->addProject($project);
+            if ($this->security->isGranted('ROLE_ADMIN') || $project->isProjectMember($user)) {
+                $node->addProject($project);
+            }
         }
     }
 

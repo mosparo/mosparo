@@ -115,21 +115,25 @@
                 </a>
             </div>
 
-            {% if is_granted('ROLE_CAN_CREATE_PROJECTS') %}
+            {% if is_granted('ROLE_CAN_CREATE_PROJECTS') or is_granted('ROLE_CAN_MANAGE_PROJECT_GROUPS') %}
                 <div class="dropdown">
                     <button type="button" class="btn btn-primary add-button dropdown-toggle" data-bs-toggle="dropdown">
                         <i class="ti ti-plus"></i>
                         {{ 'project.action.create'|trans }}
                     </button>
                     <div class="dropdown-menu">
-                        <a class="dropdown-item" href="{{ path('project_create_' ~ routeSuffix, {'projectGroup': projectGroup ? projectGroup.id : null}) }}">
-                            <i class="ti ti-cube-plus"></i>
-                            <span>{{ 'project.create.title'|trans }}</span>
-                        </a>
-                        <a class="dropdown-item" href="{{ path('project_group_create', {'parentGroup': projectGroup ? projectGroup.id : null}) }}">
-                            <i class="ti ti-folder-plus"></i>
-                            <span>{{ 'projectGroup.create.title'|trans }}</span>
-                        </a>
+                        {% if is_granted('ROLE_CAN_CREATE_PROJECTS') %}
+                            <a class="dropdown-item" href="{{ path('project_create_' ~ routeSuffix, {'projectGroup': projectGroup ? projectGroup.id : null}) }}">
+                                <i class="ti ti-cube-plus"></i>
+                                <span>{{ 'project.create.title'|trans }}</span>
+                            </a>
+                        {% endif %}
+                        {% if is_granted('ROLE_CAN_MANAGE_PROJECT_GROUPS') %}
+                            <a class="dropdown-item" href="{{ path('project_group_create', {'parentGroup': projectGroup ? projectGroup.id : null}) }}">
+                                <i class="ti ti-folder-plus"></i>
+                                <span>{{ 'projectGroup.create.title'|trans }}</span>
+                            </a>
+                        {% endif %}
                     </div>
                 </div>
             {% endif %}
@@ -205,7 +209,7 @@
                                                 {{ 'projectGroup.action.openGroup'|trans }}
                                             </a>
                                         </div>
-                                        {% if is_granted('ROLE_CAN_CREATE_PROJECTS') %}
+                                        {% if is_granted('ROLE_CAN_MANAGE_PROJECT_GROUPS') %}
                                             <div class="col-auto dropdown">
                                                 <button type="button" class="btn btn-ghost-white btn-icon-only dropdown-toggle" data-bs-toggle="dropdown">
                                                     <i class="ti ti-settings"></i>
@@ -412,7 +416,7 @@
                                                 </td>
                                                 <td>
                                                     <div class="d-flex justify-content-end">
-                                                        {% if is_granted('ROLE_CAN_CREATE_PROJECTS') %}
+                                                        {% if is_granted('ROLE_CAN_MANAGE_PROJECT_GROUPS') %}
                                                             <button type="button" class="btn btn-ghost-white btn-icon-only dropdown-toggle" data-bs-toggle="dropdown">
                                                                 <i class="ti ti-settings"></i>
                                                             </button>
@@ -546,12 +550,21 @@
                                             </td>
                                         </tr>
                                     {% else %}
-                                        <tr class="table-info">
-                                            <td colspan="6" class="text-center">
-                                                <i class="ti ti-info-circle"></i>
-                                                {{ 'project.infoNoProjectsInThisGroup'|trans }}
-                                            </td>
-                                        </tr>
+                                        {% if not is_granted('ROLE_ADMIN') and is_granted('ROLE_CAN_MANAGE_PROJECT_GROUPS') and not treeNode.empty %}
+                                            <tr class="table-warning">
+                                                <td colspan="6" class="text-center">
+                                                    <i class="ti ti-alert-triangle"></i>
+                                                    {{ 'project.infoGroupContainsProjects'|trans }}
+                                                </td>
+                                            </tr>
+                                        {% else %}
+                                            <tr class="table-info">
+                                                <td colspan="6" class="text-center">
+                                                    <i class="ti ti-info-circle"></i>
+                                                    {{ 'project.infoNoProjectsInThisGroup'|trans }}
+                                                </td>
+                                            </tr>
+                                        {% endif %}
                                     {% endfor %}
                                 </tbody>
                             </table>

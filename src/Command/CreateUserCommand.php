@@ -21,7 +21,7 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 #[AsCommand(name: 'mosparo:user:create')]
 class CreateUserCommand extends Command
 {
-    const AVAILABLE_ROLES = ['ROLE_USER', 'ROLE_ADMIN', 'ROLE_CAN_CREATE_PROJECTS'];
+    const AVAILABLE_ROLES = ['ROLE_USER', 'ROLE_ADMIN', 'ROLE_CAN_CREATE_PROJECTS', 'ROLE_CAN_MANAGE_PROJECT_GROUPS'];
 
     protected EntityManagerInterface $entityManager;
 

@@ -73,7 +73,7 @@ class CreateUserCommandTest extends KernelTestCase
         $returnCode = $commandTester->execute([
             'email' => 'create-user-with-create-project-role@mosparo.test',
             '--password' => 'mosparoPassword',
-            '--role' => ['ROLE_CAN_CREATE_PROJECTS'],
+            '--role' => ['ROLE_CAN_CREATE_PROJECTS', 'ROLE_CAN_MANAGE_PROJECT_GROUPS'],
         ]);
 
         $this->assertEquals(Command::SUCCESS, $returnCode);
@@ -83,7 +83,7 @@ class CreateUserCommandTest extends KernelTestCase
         $this->assertNotNull($user);
 
         // Every role includes ROLE_USER, otherwise the user could not sign in.
-        $this->assertEqualsCanonicalizing(['ROLE_CAN_CREATE_PROJECTS', 'ROLE_USER'], $user->getRoles());
+        $this->assertEqualsCanonicalizing(['ROLE_CAN_CREATE_PROJECTS', 'ROLE_CAN_MANAGE_PROJECT_GROUPS', 'ROLE_USER'], $user->getRoles());
     }
 
     public function testCreateUserWithPasswordFromStdin(): void

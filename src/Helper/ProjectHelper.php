@@ -119,8 +119,13 @@ class ProjectHelper
                 $tree->addProject($project);
             }
         } else {
+            $tree = null;
+            if ($this->security->isGranted('ROLE_CAN_MANAGE_PROJECT_GROUPS')) {
+                $tree = $this->projectGroupHelper->getFullProjectGroupTreeForUser();
+            }
+
             $projects = $this->getByUserAccessibleProjects();
-            $tree = $this->projectGroupHelper->getProjectTreeForProjects($projects);
+            $tree = $this->projectGroupHelper->getProjectTreeForProjects($projects, $tree);
         }
 
         $tree->sort();

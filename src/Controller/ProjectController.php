@@ -12,7 +12,6 @@ use Mosparo\Form\ProjectFormType;
 use Mosparo\Helper\CleanupHelper;
 use Mosparo\Helper\DesignHelper;
 use Mosparo\Helper\LocaleHelper;
-use Mosparo\Helper\ProjectGroupHelper;
 use Mosparo\Helper\ProjectHelper;
 use Mosparo\Helper\RulePackageHelper;
 use Mosparo\Twig\Tree\ProjectTreeNode;
@@ -90,6 +89,11 @@ class ProjectController extends AbstractController
 
         // Find the subtree for the requested project group
         if ($projectGroup) {
+            $tree = clone $this->projectHelper->getByUserAccessibleProjectTree();
+            if ($tree->findChildForProjectGroup($projectGroup) === null) {
+                throw $this->createNotFoundException();
+            }
+
             $tree = $tree->findChildForProjectGroup($projectGroup) ?? new ProjectTreeNode($projectGroup);
             $routeSuffix = 'group';
         }
@@ -160,7 +164,7 @@ class ProjectController extends AbstractController
 
     #[Route('/create', name: 'project_create_root')]
     #[Route('/group/{projectGroup}/create', name: 'project_create_group')]
-    public function create(Request $request, ProjectGroupHelper $projectGroupHelper, ?ProjectGroup $projectGroup = null): Response
+    public function create(Request $request, ?ProjectGroup $projectGroup = null): Response
     {
         $this->denyAccessUnlessGranted('ROLE_CAN_CREATE_PROJECTS');
 
@@ -172,10 +176,15 @@ class ProjectController extends AbstractController
         $project->setPrivateKey($tokenGenerator->generateToken());
 
         if ($projectGroup) {
+            $tree = clone $this->projectHelper->getByUserAccessibleProjectTree();
+            if ($tree->findChildForProjectGroup($projectGroup) === null) {
+                throw $this->createNotFoundException();
+            }
+
             $project->setProjectGroup($projectGroup);
         }
 
-        $tree = $projectGroupHelper->getFullProjectGroupTreeForUser();
+        $tree = clone $this->projectHelper->getByUserAccessibleProjectTree();
         $tree->sort();
 
         $form = $this->createForm(ProjectFormType::class, $project, [

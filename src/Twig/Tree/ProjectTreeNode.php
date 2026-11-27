@@ -4,8 +4,6 @@ namespace Mosparo\Twig\Tree;
 
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
-use Doctrine\Common\Collections\Criteria;
-use Doctrine\Common\Collections\Order;
 use Mosparo\Entity\Project;
 use Mosparo\Entity\ProjectGroup;
 
@@ -16,6 +14,8 @@ class ProjectTreeNode
     protected Collection $children;
 
     protected Collection $projects;
+
+    protected bool $empty = true;
 
     public function __construct(?ProjectGroup $projectGroup = null)
     {
@@ -103,7 +103,12 @@ class ProjectTreeNode
 
     public function addProject(Project $project): self
     {
+        if ($this->projects->contains($project)) {
+            return $this;
+        }
+
         $this->projects->add($project);
+        $this->empty = false;
 
         return $this;
     }
@@ -116,6 +121,24 @@ class ProjectTreeNode
     public function getProjects(): Collection
     {
         return $this->projects;
+    }
+
+    /**
+     * Compared to the hasProjects() method, thid method returns false,
+     * even if the user cannot see the projects inside the node.
+     *
+     * @return bool
+     */
+    public function isEmpty(): bool
+    {
+        return ($this->empty);
+    }
+
+    public function setEmpty(bool $empty): self
+    {
+        $this->empty = $empty;
+
+        return $this;
     }
 
     public function __clone()

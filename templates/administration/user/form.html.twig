@@ -65,6 +65,7 @@
                         {{ form_widget(form.isActiveUser) }}
                         {{ form_widget(form.isAdminUser) }}
                         {{ form_row(form.canCreateProjects) }}
+                        {{ form_row(form.canManageProjectGroups) }}
                     </div>
                 </div>
             </div>
@@ -115,12 +116,12 @@
 
                 $('#form_isAdminUser').change(function () {
                     let isActive = $(this).is(':checked');
-                    let canCreateProjectsEl = $('#form_canCreateProjects');
+                    let additionalRoleEls = $('#form_canCreateProjects, #form_canManageProjectGroups');
 
                     if (isActive) {
-                        canCreateProjectsEl.prop('disabled', true);
+                        additionalRoleEls.prop('disabled', true);
                     } else {
-                        canCreateProjectsEl.prop('disabled', false);
+                        additionalRoleEls.prop('disabled', false);
                     }
                 }).trigger('change');
             });

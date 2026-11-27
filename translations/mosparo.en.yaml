@@ -52,6 +52,7 @@ project:
   infoNoProjectAvailable: No projects available
   infoCreateProjectOrRequestAccess: Create a new project or request access to another project.
   infoNoProjectsInThisGroup: There are no projects in this group.
+  infoGroupContainsProjects: This group contains one or more projects, but you are not a member of these projects and can not see them.
 
   list:
     name: Name
@@ -1696,6 +1697,7 @@ administration:
       isActiveUser: Is active user
       isAdministrator: Is administrator
       canCreateProjects: Can create projects
+      canManageProjectGroups: Can manage project groups
       sendPasswordResetEmail: Send the user an email to set the password
       infoWebauthnEmailWithLink: Since you've chosen passkey as the authentication method, the user will receive an email with a link to register the passkey for their account.
       oidcClient: OIDC client
@@ -1712,6 +1714,7 @@ administration:
     help:
       password: Leave these fields empty if no password change is required.
       canCreateProjects: Allows the user to create new projects. An administrator can always create projects.
+      canManageProjectGroups: Allows the user to manage the project groups. An administrator can always manage project groups.
 
     authMethod:
       title: Change authentication method for user %email%

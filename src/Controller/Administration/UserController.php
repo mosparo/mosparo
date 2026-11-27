@@ -312,6 +312,11 @@ class UserController extends AbstractController
             $canCreateProjectsAttributes['checked'] = 'checked';
         }
 
+        $canManageProjectGroupsAttributes = [];
+        if ($user->hasRole('ROLE_CAN_MANAGE_PROJECT_GROUPS')) {
+            $canManageProjectGroupsAttributes['checked'] = 'checked';
+        }
+
         $builder = $this->createFormBuilder($user, ['translation_domain' => 'mosparo'])
             ->add('email', EmailType::class, ['label' => 'administration.user.form.email'])
             ->add('isActiveUser', CheckboxType::class, [
@@ -332,6 +337,13 @@ class UserController extends AbstractController
                 'mapped' => false,
                 'required' => false,
                 'attr' => $canCreateProjectsAttributes,
+            ])
+            ->add('canManageProjectGroups', CheckboxType::class, [
+                'label' => 'administration.user.form.canManageProjectGroups',
+                'help' => 'administration.user.help.canManageProjectGroups',
+                'mapped' => false,
+                'required' => false,
+                'attr' => $canManageProjectGroupsAttributes,
             ])
         ;
 
@@ -372,6 +384,12 @@ class UserController extends AbstractController
                 $user->addRole('ROLE_CAN_CREATE_PROJECTS');
             } else {
                 $user->removeRole('ROLE_CAN_CREATE_PROJECTS');
+            }
+
+            if ($form->get('canManageProjectGroups')->getData()) {
+                $user->addRole('ROLE_CAN_MANAGE_PROJECT_GROUPS');
+            } else {
+                $user->removeRole('ROLE_CAN_MANAGE_PROJECT_GROUPS');
             }
 
             if ($isNewUser) {

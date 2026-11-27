@@ -213,6 +213,8 @@
                                                             <i class="ti ti-cube-plus"></i>
                                                             {{ 'project.create.title'|trans }}
                                                         </a>
+                                                    {% endif %}
+                                                    {% if is_granted('ROLE_CAN_MANAGE_PROJECT_GROUPS') %}
                                                         <a href="{{ path('project_group_create') }}" class="dropdown-item">
                                                             <i class="ti ti-folder-plus"></i>
                                                             {{ 'projectGroup.create.title'|trans }}

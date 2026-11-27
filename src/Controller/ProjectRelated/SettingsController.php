@@ -16,7 +16,6 @@ use Mosparo\Form\SecurityGuidelineFormType;
 use Mosparo\Form\SecuritySettingsFormType;
 use Mosparo\Helper\DesignHelper;
 use Mosparo\Helper\GeoIp2Helper;
-use Mosparo\Helper\ProjectGroupHelper;
 use Mosparo\UserInterface\GridTable\Adapter\OrmAdapter;
 use Mosparo\UserInterface\GridTable\Column;
 use Mosparo\UserInterface\GridTable\Factory;
@@ -51,11 +50,11 @@ class SettingsController extends AbstractController implements ProjectRelatedInt
     }
 
     #[Route('/general', name: 'settings_general')]
-    public function general(Request $request, EntityManagerInterface $entityManager, ProjectGroupHelper $projectGroupHelper): Response
+    public function general(Request $request, EntityManagerInterface $entityManager): Response
     {
         $project = $this->getActiveProject();
 
-        $tree = $projectGroupHelper->getFullProjectGroupTreeForUser();
+        $tree = clone $this->projectHelper->getByUserAccessibleProjectTree();
         $tree->sort();
 
         $form = $this->createForm(ProjectFormType::class, $project, [

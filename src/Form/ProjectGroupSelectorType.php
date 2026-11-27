@@ -17,6 +17,7 @@ class ProjectGroupSelectorType extends ChoiceType
         $options['placeholder'] = 'projectGroup.mainGroup';
 
         $options['choices'] = $this->buildChoices($options['tree']);
+        $options['choice_value'] = 'id';
 
         $options['choice_label'] = function (ProjectGroup $choice) {
             return $choice->getName();
