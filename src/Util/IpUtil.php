@@ -62,7 +62,7 @@ class IpUtil
             return $allowList;
         }
 
-        return preg_split('/\r\n|\r|\n|,/', $allowList);
+        return array_filter(array_map('trim', preg_split('/\r\n|\r|\n|,/', $allowList)));
     }
 
     public static function isValid(?string $ipAddress): bool
