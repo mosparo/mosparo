@@ -446,6 +446,10 @@ function mosparo(containerId, url, uuid, publicKey, options)
                     // We skip the message if the box is invisible since the form will be submitted automatically.
                     _this.updateAccessibleStatus(_this.getMessage('accessibilityDataValid'));
                 }
+            } else {
+                _this.handleServerError(_this.getMessage('errorInternalError'));
+
+                return;
             }
 
             // If the onFormDataStored callback is set, we do not use the default logic to continue.
