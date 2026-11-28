@@ -190,7 +190,7 @@ class VerificationApiController extends AbstractController
         }
 
         // Determine the security settings
-        $securitySettings = $this->securityHelper->determineSecuritySettings($clientIpAddress, $submitToken->getFormOriginData());
+        [$securitySettings, $securityGuideline] = $this->securityHelper->determineSecuritySettings($clientIpAddress, $submitToken->getFormOriginData());
         $isIpOnAllowList = IpUtil::isIpOnAllowList($clientIpAddress, $securitySettings);
 
         // Check if the minimum time functionality is active and if the time difference is bigger than the minimum time.

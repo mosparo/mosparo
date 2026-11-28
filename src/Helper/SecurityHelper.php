@@ -240,13 +240,13 @@ class SecurityHelper
 
         foreach ($builder->getQuery()->getResult() as $securityGuideline) {
             if ($this->matchSecurityGuideline($securityGuideline, $ipAddress, $formOriginData, $ipLocalization)) {
-                return $securityGuideline->getConfigValues();
+                return [$securityGuideline->getConfigValues(), $securityGuideline];
             }
         }
 
         $project = $this->projectHelper->getActiveProject();
 
-        return $project->getSecurityConfigValues();
+        return [$project->getSecurityConfigValues(), null];
     }
 
     protected function matchSecurityGuideline(SecurityGuideline $securityGuideline, ?string $ipAddress, array $formOriginData, ?IpLocalization $ipLocalization = null): bool

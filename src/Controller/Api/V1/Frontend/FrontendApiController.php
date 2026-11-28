@@ -110,7 +110,7 @@ class FrontendApiController extends AbstractController
         // Important to note here is that the pageUrl, formActionUrl, and formId are parameters the frontend JavaScript must
         // set in the request to the API endpoint. Still, they can be manipulated by the user. So, we cannot be sure that
         // the information is set correctly.
-        $securitySettings = $this->securityHelper->determineSecuritySettings($request->getClientIp(), [
+        [$securitySettings, ] = $this->securityHelper->determineSecuritySettings($request->getClientIp(), [
             'pageUrl' => $request->request->getString('pageUrl'),
             'formActionUrl' => $request->request->getString('formActionUrl'),
             'formId' => $request->request->getString('formId'),
@@ -247,7 +247,7 @@ class FrontendApiController extends AbstractController
         }
 
         // Determine the security settings
-        $securitySettings = $this->securityHelper->determineSecuritySettings($request->getClientIp(), $submitToken->getFormOriginData());
+        [$securitySettings, ] = $this->securityHelper->determineSecuritySettings($request->getClientIp(), $submitToken->getFormOriginData());
 
         // Check if the request is allowed
         $securityResult = $this->securityHelper->checkIpAddress($request->getClientIp(), SecurityHelper::FEATURE_LOCKOUT, $securitySettings);
