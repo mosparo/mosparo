@@ -49,7 +49,10 @@ class RulePackageFormType extends AbstractType
                     'help' => 'rulePackage.form.sourceUrlHelp',
                     'constraints' => [
                         new NotBlank(),
-                        new Url(),
+                        new Url(
+                            protocols: ['http', 'https'],
+                            requireTld: false,
+                        ),
                     ]
                 ])
             ;

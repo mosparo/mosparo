@@ -65,6 +65,7 @@ class OidcClientFormType extends AbstractType implements EventSubscriberInterfac
                 'constraints' => [
                     new Url(
                         protocols: ['https'],
+                        requireTld: false,
                     ),
                 ],
             ])
@@ -85,6 +86,7 @@ class OidcClientFormType extends AbstractType implements EventSubscriberInterfac
                 'constraints' => [
                     new Url(
                         protocols: ['https'],
+                        requireTld: false,
                     ),
                 ],
             ])
