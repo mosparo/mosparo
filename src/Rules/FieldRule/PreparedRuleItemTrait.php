@@ -52,8 +52,13 @@ trait PreparedRuleItemTrait
     #[ORM\PreFlush]
     public function preFlush(): void
     {
-        $this->setPreparedValue($this->prepareValue($this->getType(), mb_strtolower($this->getValue())));
-        $this->setHashedValue($this->prepareHash($this->getType(), mb_strtolower($this->getValue())));
+        try {
+            $this->setPreparedValue($this->prepareValue($this->getType(), mb_strtolower($this->getValue())));
+            $this->setHashedValue($this->prepareHash($this->getType(), mb_strtolower($this->getValue())));
+        } catch (\Throwable) {
+            $this->setPreparedValue('');
+            $this->setHashedValue(null);
+        }
 
         $this->preparationVersion = RuleItemEntityInterface::PREPARATION_VERSION;
     }
