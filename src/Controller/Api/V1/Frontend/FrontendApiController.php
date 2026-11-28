@@ -333,6 +333,8 @@ class FrontendApiController extends AbstractController
             $submission->setIgnoredFields(array_values(array_filter($formData['ignoredFields'], 'is_string')));
         }
 
+        $spamScore = ($securitySettings['overrideSpamDetection'] ?? false) ? $securitySettings['spamScore'] : $activeProject->getSpamScore();
+
         // Check for the honeypot field
         if ($securitySettings['honeypotFieldActive'] && !$isIpOnAllowList) {
             $hpFieldName = $securitySettings['honeypotFieldName'];
@@ -347,8 +349,8 @@ class FrontendApiController extends AbstractController
             }
 
             if (is_array($hpField) && $hpField['value'] != '') {
-                $submission->setSpamRating($activeProject->getSpamScore() + 1);
-                $submission->setSpamDetectionRating($activeProject->getSpamScore());
+                $submission->setSpamRating($spamScore + 1);
+                $submission->setSpamDetectionRating($spamScore);
                 $submission->setSpam(true);
 
                 $matchedRuleItems = [
@@ -376,8 +378,8 @@ class FrontendApiController extends AbstractController
             $submission->addGeneralVerification($proofOfWorkGv);
 
             if (!$proofOfWorkGv->isValid()) {
-                $submission->setSpamRating($activeProject->getSpamScore() + 1);
-                $submission->setSpamDetectionRating($activeProject->getSpamScore());
+                $submission->setSpamRating($spamScore + 1);
+                $submission->setSpamDetectionRating($spamScore);
                 $submission->setSpam(true);
             }
         }
