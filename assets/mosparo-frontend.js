@@ -513,7 +513,7 @@ function mosparo(containerId, url, uuid, publicKey, options)
                 _this.containerElement.classList.add('mosparo__invalid');
                 _this.validationTokenElement.value = '';
 
-                _this.showError(_this.getMessage('errorSpamDetected'));
+                _this.showError(_this.getMessage((response.error) ? 'errorInternalError' : 'errorSpamDetected'));
             }
 
             _this.formElement.dispatchEvent(new CustomEvent('form-checked', { bubbles: true, detail: { valid: response.valid } }));
