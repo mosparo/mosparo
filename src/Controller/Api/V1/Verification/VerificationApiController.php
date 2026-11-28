@@ -320,7 +320,7 @@ class VerificationApiController extends AbstractController
 
         $this->statisticHelper->increaseDayStatisticForSubmission($submission);
 
-        $responseSpamData = [];
+        $additionalData = [];
         if ($activeProject->isSpamDataReturned()) {
             $minimumTimeData = [];
             $minimumTimeGv = $submission->getGeneralVerification(GeneralVerification::MINIMUM_TIME);
@@ -334,7 +334,7 @@ class VerificationApiController extends AbstractController
                 $equalSubmissionsData['equalSubmissionsData'] = $equalSubmissionsGv->getData();
             }
 
-            $responseSpamData['spamData'] = array_merge([
+            $additionalData['spamData'] = array_merge([
                 'spamRating' => $submission->getSpamRating(),
                 'spamDetectionRating' => $submission->getSpamDetectionRating(),
                 'isSpam' => $submission->isSpam(),
@@ -344,12 +344,17 @@ class VerificationApiController extends AbstractController
             ], $minimumTimeData, $equalSubmissionsData);
         }
 
+        if ($securityGuideline) {
+            $additionalData['securityGuideline'] = $securityGuideline->getName();
+        }
+
         return new JsonResponse(array_merge([
             'valid' => $submission->isValid(),
             'verificationSignature' => $verificationSignature,
             'verifiedFields' => $verificationResult['verifiedFields'],
             'issues' => $verificationResult['issues'],
-        ], $responseMetadata, $responseSpamData));
+            'formOriginData' => $submitToken->getFormOriginData(),
+        ], $responseMetadata, $additionalData));
     }
 
     #[Route('/store-metadata', name: 'verification_api_store_metadata')]
