@@ -37,6 +37,7 @@ function mosparo(containerId, url, uuid, publicKey, options)
         doSubmitFormInvisible: null,
         onFormDataStored: null, // Mainly for multistep forms, controls the process after successfully storing the form data
         onFormDataValid: null, // Mainly for multistep forms, controls the process after successfully validating the form data
+        onServerRequestFailed: null, // Called if the form data could not be stored or checked because of an error from the API
     };
     this.options = {...this.defaultOptions, ...options};
     this.invisible = false;
@@ -388,9 +389,7 @@ function mosparo(containerId, url, uuid, publicKey, options)
         }
 
         if (this.submitTokenElement.value === '') {
-            this.containerElement.classList.add('mosparo__invalid');
-
-            this.showError(this.getMessage('errorNoSubmitTokenAvailable'));
+            _this.handleServerError(_this.getMessage('errorNoSubmitTokenAvailable'));
             return;
         }
 
@@ -476,12 +475,7 @@ function mosparo(containerId, url, uuid, publicKey, options)
                 _this.loaderContainerElement.classList.remove('mosparo__loader-visible');
             }
         }, function () {
-            _this.checkboxFieldElement.checked = false;
-            _this.setHpFieldElementDisabled(false);
-            _this.containerElement.classList.remove('mosparo__loading');
-            _this.containerElement.classList.add('mosparo__invalid');
-
-            _this.showError(_this.getMessage('errorInternalError'));
+            _this.handleServerError(_this.getMessage('errorInternalError'));
         });
     }
 
@@ -553,12 +547,7 @@ function mosparo(containerId, url, uuid, publicKey, options)
                 _this.loaderContainerElement.classList.remove('mosparo__loader-visible');
             }
         }, function () {
-            _this.checkboxFieldElement.checked = false;
-            _this.setHpFieldElementDisabled(false);
-            _this.containerElement.classList.remove('mosparo__loading');
-            _this.containerElement.classList.add('mosparo__invalid');
-
-            _this.showError(_this.getMessage('errorInternalError'));
+            _this.handleServerError(_this.getMessage('errorInternalError'));
         });
     }
 
@@ -891,6 +880,27 @@ function mosparo(containerId, url, uuid, publicKey, options)
         }
 
         return false;
+    }
+
+    this.handleServerError = function (message)
+    {
+        this.checkboxFieldElement.checked = false;
+        this.setHpFieldElementDisabled(false);
+        this.containerElement.classList.remove('mosparo__loading');
+        this.containerElement.classList.add('mosparo__invalid');
+
+        this.showError(message);
+
+        if (this.invisible) {
+            this.loaderContainerElement.classList.remove('mosparo__loader-visible');
+        }
+
+        // Execute the event and the callback
+        this.formElement.dispatchEvent(new CustomEvent('server-request-failed', { bubbles: true, detail: { message: message } }));
+
+        if (this.options.onServerRequestFailed !== null) {
+            this.options.onServerRequestFailed(message);
+        }
     }
 
     this.showError = function (error, withAccessible)
