@@ -348,7 +348,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
         return [
             $this->id,
             $this->email,
-            $this->password,
+            hash('crc32c', $this->password ?? ''),
             $this->roles,
             $this->authMethod,
             $this->userHandle
