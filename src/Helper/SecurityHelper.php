@@ -275,6 +275,10 @@ class SecurityHelper
 
     protected function matchSecurityGuidelineForIpAddress(SecurityGuideline $securityGuideline, ?string $ipAddress, ?IpLocalization $ipLocalization = null): bool
     {
+        if (!$ipAddress) {
+            return false;
+        }
+
         foreach ($securityGuideline->getSubnets() as $subnet) {
             if (IpUtil::isIpInSubnet($subnet, $ipAddress)) {
                 return true;
