@@ -18,6 +18,10 @@ final class EnvLoader implements EnvVarLoaderInterface
     {
         $values = $this->configHelper->readEnvironmentConfig();
 
+        if (isset($values['secret'])) {
+            $_ENV['APP_SECRET'] = $values['secret'];
+        }
+
         if (isset($values['encryption_key'])) {
             $_ENV['ENCRYPTION_KEY'] = $values['encryption_key'];
             $_ENV['ENABLE_ENCRYPTION'] = true;

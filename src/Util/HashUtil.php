@@ -9,7 +9,12 @@ class HashUtil
 {
     public static function hash($value)
     {
-        return hash('whirlpool', $value);
+        $secret = $_ENV['APP_SECRET'] ?? null;
+        if (!$secret) {
+            throw new \RuntimeException('App secret not found.');
+        }
+
+        return hash_hmac('whirlpool', $value, $secret);
     }
 
     public static function sha256Hash($value)

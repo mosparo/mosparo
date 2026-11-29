@@ -16,7 +16,7 @@ doctrine:
             encrypted: 'Mosparo\Doctrine\Type\Encrypted'
             encryptedJson: 'Mosparo\Doctrine\Type\EncryptedJson'
             encryptedArrayCollection: 'Gracious\DoctrineEncryptionBundle\Type\EncryptedArrayCollection'
-            hashed: 'Gracious\DoctrineEncryptionBundle\Type\Hashed'
+            hashed: 'Mosparo\Doctrine\Type\Hashed'
 
             array: 'Mosparo\Doctrine\Type\ArrayType'
             object: 'Mosparo\Doctrine\Type\ObjectType'
