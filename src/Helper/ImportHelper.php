@@ -15,6 +15,7 @@ use Mosparo\Enum\TranslationKey;
 use Mosparo\Exception\ImportException;
 use Mosparo\Rules\SubmissionRule\SubmissionRuleManager;
 use Mosparo\Specifications\Specifications;
+use Mosparo\Util\HashUtil;
 use Mosparo\Util\TokenGenerator;
 use Opis\JsonSchema\Validator;
 use Symfony\Component\Filesystem\Exception\IOException;
@@ -615,22 +616,28 @@ class ImportHelper
                 $items = $storedRule->getItems()->toArray();
 
                 foreach ($rule['items'] as $item) {
-                    $foundItems = array_filter($items, function (RuleItem $ruleItem) use ($item) {
+                    $hashedValue = HashUtil::prepareRuleValueHash($item['type'], $item['value']);
+                    $storedItemKey = null;
+                    $storedItem = null;
+                    foreach ($items as $key => $ruleItem) {
                         if ($ruleItem->getUuid() === $item['uuid']) {
-                            return true;
+                            $storedItemKey = $key;
+                            $storedItem = $ruleItem;
+                            break;
                         }
+                    }
 
-                        if ($ruleItem->getValue() === $item['value']) {
-                            return true;
+                    if (!$storedItem) {
+                        foreach ($items as $key => $ruleItem) {
+                            if ($ruleItem->getType() === $item['type'] && $ruleItem->getHashedValue() === $hashedValue) {
+                                $storedItemKey = $key;
+                                $storedItem = $ruleItem;
+                                break;
+                            }
                         }
+                    }
 
-                        return false;
-                    });
-
-                    if ($foundItems) {
-                        $storedItemKey = key($foundItems);
-                        $storedItem = current($foundItems);
-
+                    if ($storedItem) {
                         if (
                             $storedItem->getType() !== $item['type'] ||
                             $storedItem->getValue() !== $item['value'] ||

@@ -19,6 +19,7 @@ use Mosparo\UserInterface\GridTable\Adapter\OrmAdapter;
 use Mosparo\UserInterface\GridTable\Column;
 use Mosparo\UserInterface\GridTable\Factory;
 use Mosparo\Util\EnvironmentUtil;
+use Mosparo\Util\HashUtil;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -357,11 +358,35 @@ class FieldRuleController extends AbstractController implements ProjectRelatedIn
                     continue;
                 }
 
-                if (!$id) {
-                    $item = $ruleItemRepository->findOneBy([
-                        'rule' => $rule,
+                $possibleItems = $ruleItemRepository->findBy([
+                    'rule' => $rule,
+                    'type' => $itemType,
+                    'hashedValue' => HashUtil::prepareRuleValueHash($itemType, $itemValue),
+                ]);
+
+                $item = null;
+                foreach ($possibleItems as $possibleItem) {
+                    if ($possibleItem->getUuid() === $uuid) {
+                        $item = $possibleItem;
+                        break;
+                    }
+                }
+                if ($possibleItems && !$item) {
+                    $rejected[] = [
+                        'type' => 'item',
                         'uuid' => $uuid,
-                    ]);
+                        'reason' => 'duplicate',
+                    ];
+                    continue;
+                }
+
+                if (!$id) {
+                    if (!$item) {
+                        $item = $ruleItemRepository->findOneBy([
+                            'rule' => $rule,
+                            'uuid' => $uuid,
+                        ]);
+                    }
 
                     if (!$item) {
                         $item = (new RuleItem())
@@ -397,9 +422,9 @@ class FieldRuleController extends AbstractController implements ProjectRelatedIn
                     'uuid' => $item->getUuid(),
                 ];
             }
-        }
 
-        $entityManager->flush();
+            $entityManager->flush();
+        }
 
         // Add the IDs of the newly saved items to add them to the row in the frontend.
         foreach ($newItems as $newItem) {
@@ -441,6 +466,7 @@ class FieldRuleController extends AbstractController implements ProjectRelatedIn
         $counters = ['added' => 0, 'skipped' => 0, 'invalid' => 0];
         $types = [];
         $values = [];
+        $hashedValues = [];
         foreach ($items as $key => $item) {
             if (!is_array($item) || !is_string($item[0] ?? null) || !is_string($item[1] ?? null)) {
                 unset($items[$key]);
@@ -458,6 +484,7 @@ class FieldRuleController extends AbstractController implements ProjectRelatedIn
             }
 
             $values[] = $item[1];
+            $hashedValues[] = HashUtil::prepareRuleValueHash($type, $item[1]);
         }
 
         if (!$types || !$values) {
@@ -470,18 +497,19 @@ class FieldRuleController extends AbstractController implements ProjectRelatedIn
         $qb
             ->from('Mosparo\Entity\RuleItem', 'ri')
             ->andWhere('ri.rule = :rule')
-            ->andWhere('ri.value IN (:values)')
+            ->andWhere('ri.hashedValue IN (:hashedValues)')
             ->setParameter('rule', $rule)
-            ->setParameter('values', $values, ArrayParameterType::STRING);
+            ->setParameter('hashedValues', $hashedValues, ArrayParameterType::STRING)
+        ;
 
         if (!$sameType) {
             $qb
-                ->select('ri.type, ri.value');
+                ->select('ri.type, ri.hashedValue');
 
             $existingItems = $qb->getQuery()->getArrayResult();
         } else {
             $qb
-                ->select('ri.value')
+                ->select('ri.hashedValue')
                 ->andWhere('ri.type = :type')
                 ->setParameter('type', current($types));
 
@@ -495,11 +523,17 @@ class FieldRuleController extends AbstractController implements ProjectRelatedIn
                 continue;
             }
 
+            $hashedValue = HashUtil::prepareRuleValueHash($type, $itemData[1]);
+
             if ($existingItems) {
                 if (!$sameType) {
                     $found = false;
                     foreach ($existingItems as $exItem) {
-                        if ($exItem['type'] === $type && $exItem['value'] === $itemData[1]) {
+                        if ($exItem['hashedValue'] === null) {
+                            continue;
+                        }
+
+                        if ($exItem['type'] === $type && $exItem['hashedValue'] === $hashedValue) {
                             $found = true;
                             break;
                         }
@@ -510,7 +544,7 @@ class FieldRuleController extends AbstractController implements ProjectRelatedIn
                         continue;
                     }
                 } else {
-                    if (in_array($itemData[1], $existingItems)) {
+                    if (in_array($hashedValue, $existingItems)) {
                         $counters['skipped']++;
                         continue;
                     }
@@ -533,9 +567,9 @@ class FieldRuleController extends AbstractController implements ProjectRelatedIn
 
             // Add the new item to the existing ones so if we have a value multiple times, it will get skipped next time.
             if (!$sameType) {
-                $existingItems[] = ['type' => $type, 'value' => $value];
+                $existingItems[] = ['type' => $type, 'hashedValue' => $hashedValue];
             } else {
-                $existingItems[] = $value;
+                $existingItems[] = $hashedValue;
             }
 
             $entityManager->persist($item);

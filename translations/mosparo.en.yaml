@@ -230,6 +230,7 @@ rules:
         spamRatingFactorHelp: With the spam rating factor you can define a factor which strengthens or weakens the entries of this field rule. If the value is greater than 1.0, the entries are strengthened, if the value is less than 1.0, the entries are weakened.
 
       status:
+        duplicateValueTooltip: 'Duplicated value'
         unsavedChanges: '%counter% unsaved changes'
         savingChanges: 'Saving %counter% changes'
         nothingToSave: Nothing to save

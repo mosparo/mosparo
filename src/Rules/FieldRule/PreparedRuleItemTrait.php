@@ -54,7 +54,7 @@ trait PreparedRuleItemTrait
     {
         try {
             $this->setPreparedValue($this->prepareValue($this->getType(), mb_strtolower($this->getValue())));
-            $this->setHashedValue($this->prepareHash($this->getType(), mb_strtolower($this->getValue())));
+            $this->setHashedValue(HashUtil::prepareRuleValueHash($this->getType(), $this->getValue()));
         } catch (\Throwable) {
             $this->setPreparedValue('');
             $this->setHashedValue(null);
@@ -103,18 +103,5 @@ trait PreparedRuleItemTrait
         }
 
         return $value;
-    }
-
-    protected function prepareHash(string $type, string $value): string
-    {
-        $value = match($type) {
-            'domain' => trim($value, './'),
-            'email' => trim($value),
-            'url' => UrlUtil::normalizeUrl($value),
-            'ipAddress' => Factory::parseAddressString($value)?->toString() ?? $value,
-            default => $value
-        };
-
-        return HashUtil::hashFast($value);
     }
 }

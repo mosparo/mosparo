@@ -7,6 +7,7 @@ use Mosparo\Entity\RuleItem;
 use Mosparo\Rules\FieldRule\Type\EmailRuleType;
 use Mosparo\Rules\FieldRule\Type\UnicodeBlockRuleType;
 use Mosparo\Util\ChoicesUtil;
+use Mosparo\Util\HashUtil;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
@@ -144,10 +145,10 @@ class RuleItemFormType extends AbstractType
                 ->from(RuleItem::class, 'ri')
                 ->where('ri.rule = :rule')
                 ->andWhere('ri.type = :type')
-                ->andWhere('ri.value = :value')
+                ->andWhere('ri.hashedValue = :hashedValue')
                 ->setParameter('rule', $ruleItem->getRule())
                 ->setParameter('type', $ruleItem->getType())
-                ->setParameter('value', $ruleItem->getValue())
+                ->setParameter('hashedValue', HashUtil::prepareRuleValueHash($ruleItem->getType(), $ruleItem->getValue()))
                 ->setMaxResults(1);
 
             $result = $qb->getQuery()->getOneOrNullResult();

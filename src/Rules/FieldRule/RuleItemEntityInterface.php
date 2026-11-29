@@ -4,7 +4,7 @@ namespace Mosparo\Rules\FieldRule;
 
 interface RuleItemEntityInterface
 {
-    public const PREPARATION_VERSION = 2;
+    public const PREPARATION_VERSION = 3;
 
     public function getUuid(): ?string;
     public function setUuid(string $uuid): self;
