@@ -18,7 +18,7 @@ enum TranslationKey: int implements TranslatableInterface
     #[TranslationKeyInfo(frontendKey: 'accessibility.protectedBy')]
     case ACCESSIBILITY_PROTECTED_BY = 4;
 
-    #[TranslationKeyInfo(frontendKey: 'error.gotNoToken')]
+    #[TranslationKeyInfo(frontendKey: '(Deprecated) mosparo returned no submit token.', deprecated: true)]
     case ERROR_GOT_NO_TOKEN = 5;
     #[TranslationKeyInfo(frontendKey: 'error.internalError')]
     case ERROR_INTERNAL_ERROR = 6;
@@ -37,17 +37,19 @@ enum TranslationKey: int implements TranslatableInterface
     public function trans(TranslatorInterface $translator, ?string $locale = null): string
     {
         return match ($this) {
-            self::LABEL  => $translator->trans('label', domain: 'frontend', locale: $locale),
+            self::LABEL => $translator->trans('label', domain: 'frontend', locale: $locale),
             self::ACCESSIBILITY_CHECKING_DATA => $translator->trans('accessibility.checkingData', domain: 'frontend', locale: $locale),
-            self::ACCESSIBILITY_DATA_VALID  => $translator->trans('accessibility.dataValid', domain: 'frontend', locale: $locale),
-            self::ACCESSIBILITY_PROTECTED_BY  => $translator->trans('accessibility.protectedBy', domain: 'frontend', locale: $locale),
-            self::ERROR_GOT_NO_TOKEN  => $translator->trans('error.gotNoToken', domain: 'frontend', locale: $locale),
-            self::ERROR_INTERNAL_ERROR  => $translator->trans('error.internalError', domain: 'frontend', locale: $locale),
-            self::ERROR_NO_SUBMIT_TOKEN_AVAILABLE  => $translator->trans('error.noSubmitTokenAvailable', domain: 'frontend', locale: $locale),
-            self::ERROR_SPAM_DETECTED  => $translator->trans('error.spamDetected', domain: 'frontend', locale: $locale),
-            self::ERROR_LOCKED_OUT  => $translator->trans('error.lockedOut', domain: 'frontend', locale: $locale),
-            self::ERROR_DELAY  => $translator->trans('error.delay', domain: 'frontend', locale: $locale),
-            self::HONEY_POT_FIELD_TITLE  => $translator->trans('hp.fieldTitle', domain: 'frontend', locale: $locale),
+            self::ACCESSIBILITY_DATA_VALID => $translator->trans('accessibility.dataValid', domain: 'frontend', locale: $locale),
+            self::ACCESSIBILITY_PROTECTED_BY => $translator->trans('accessibility.protectedBy', domain: 'frontend', locale: $locale),
+            self::ERROR_INTERNAL_ERROR => $translator->trans('error.internalError', domain: 'frontend', locale: $locale),
+            self::ERROR_NO_SUBMIT_TOKEN_AVAILABLE => $translator->trans('error.noSubmitTokenAvailable', domain: 'frontend', locale: $locale),
+            self::ERROR_SPAM_DETECTED => $translator->trans('error.spamDetected', domain: 'frontend', locale: $locale),
+            self::ERROR_LOCKED_OUT => $translator->trans('error.lockedOut', domain: 'frontend', locale: $locale),
+            self::ERROR_DELAY => $translator->trans('error.delay', domain: 'frontend', locale: $locale),
+            self::HONEY_POT_FIELD_TITLE => $translator->trans('hp.fieldTitle', domain: 'frontend', locale: $locale),
+
+            // Deprecated, only as a fallback
+            self::ERROR_GOT_NO_TOKEN => '(Deprecated) mosparo returned no submit token.',
         };
     }
 }

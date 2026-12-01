@@ -4,6 +4,7 @@ namespace Mosparo\Controller\ProjectRelated;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
+use Mosparo\Attributes\TranslationKeyInfo;
 use Mosparo\Entity\ProjectMember;
 use Mosparo\Entity\SecurityGuideline;
 use Mosparo\Entity\Translation;
@@ -625,6 +626,18 @@ class SettingsController extends AbstractController implements ProjectRelatedInt
             ->add('translationKey', EnumType::class, [
                 'label' => 'settings.translation.form.translationKey',
                 'class' => TranslationKey::class,
+                'choice_filter' => function (?TranslationKey $translationKey) use ($isNew, $translation) {
+                    if (!$translationKey) {
+                        return true;
+                    }
+
+                    if (!$isNew && $translation->getTranslationKey() === $translationKey) {
+                        return true;
+                    }
+
+                    $info = TranslationKeyInfo::from($translationKey);
+                    return !$info->deprecated;
+                },
                 'group_by' => function (TranslationKey $choice, int $key, string $value): ?string {
                     if (str_starts_with($choice->name, 'ACCESSIBILITY_')) {
                         return 'settings.translation.form.translationKeyGroup.accessibility';

@@ -538,7 +538,6 @@ class FrontendApiController extends AbstractController
             'accessibilityDataValid' => $this->getTranslation($projectTranslations, TranslationKey::ACCESSIBILITY_DATA_VALID),
             'accessibilityProtectedBy' => $this->getTranslation($projectTranslations, TranslationKey::ACCESSIBILITY_PROTECTED_BY),
 
-            'errorGotNoToken' => $this->getTranslation($projectTranslations, TranslationKey::ERROR_GOT_NO_TOKEN),
             'errorInternalError' => $this->getTranslation($projectTranslations, TranslationKey::ERROR_INTERNAL_ERROR),
             'errorNoSubmitTokenAvailable' => $this->getTranslation($projectTranslations, TranslationKey::ERROR_NO_SUBMIT_TOKEN_AVAILABLE),
             'errorSpamDetected' => $this->getTranslation($projectTranslations, TranslationKey::ERROR_SPAM_DETECTED),
