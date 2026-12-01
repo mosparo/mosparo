@@ -59,7 +59,7 @@ function mosparo(containerId, url, uuid, publicKey, options)
     this.countdownSeconds = 0;
     this.isLocked = false;
     this.checkedFormData = null;
-    this.stateResetted = true;
+    this.stateReset = true;
     this.proofOfWorkNumber = null;
     this.metadata = {};
 
@@ -393,7 +393,7 @@ function mosparo(containerId, url, uuid, publicKey, options)
             return;
         }
 
-        this.stateResetted = false;
+        this.stateReset = false;
 
         this.containerElement.classList.remove('mosparo__invalid');
         this.containerElement.classList.remove('mosparo__checked');
@@ -681,7 +681,7 @@ function mosparo(containerId, url, uuid, publicKey, options)
     }
 
     this.resetState = function () {
-        if (this.stateResetted) {
+        if (this.stateReset) {
             return;
         }
 
@@ -689,13 +689,16 @@ function mosparo(containerId, url, uuid, publicKey, options)
         this.setHpFieldElementDisabled(false);
         this.containerElement.classList.remove('mosparo__checked');
         this.validationTokenElement.value = '';
-        this.stateResetted = true;
+        this.stateReset = true;
 
         if (!this.isLocked) {
             this.containerElement.classList.remove('mosparo__invalid');
             this.errorMessageElement.classList.remove('mosparo__error-message-visible');
         }
 
+        _this.formElement.dispatchEvent(new CustomEvent('after-state-reset', { bubbles: true }));
+
+        // The following event is deprecated, use 'after-state-reset'. It will be removed in v1.7.
         _this.formElement.dispatchEvent(new CustomEvent('state-reseted'));
 
         if (_this.options.onResetState !== null) {
