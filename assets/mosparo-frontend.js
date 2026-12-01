@@ -57,10 +57,12 @@ function mosparo(containerId, url, uuid, publicKey, options)
 
     this.countdownInterval = null;
     this.countdownSeconds = 0;
-    this.isLocked = false;
+    this.isLocked = true;
     this.checkedFormData = null;
     this.stateReset = true;
     this.proofOfWorkNumber = null;
+    this.isSolvingProofOfWork = false;
+    this.checkFormAfterLocked = false;
     this.metadata = {};
 
     this.messages = {
@@ -71,7 +73,6 @@ function mosparo(containerId, url, uuid, publicKey, options)
         accessibilityDataValid: 'Your data are valid. You can submit the form.',
         accessibilityProtectedBy: 'This form is protected from spam by mosparo.',
 
-        errorGotNoToken: 'mosparo returned no submit token.',
         errorInternalError: 'An error occurred. Please try again.',
         errorNoSubmitTokenAvailable: 'No submit token available. Validation of this form is not possible.',
         errorSpamDetected: 'Your data got catched by our spam protection.',
@@ -286,6 +287,8 @@ function mosparo(containerId, url, uuid, publicKey, options)
             formActionUrl = document.location.href;
         }
 
+        _this.isLocked = true;
+
         let data = {
             pageTitle: document.title,
             pageUrl: document.location.href,
@@ -327,10 +330,11 @@ function mosparo(containerId, url, uuid, publicKey, options)
                     let targetHash = response.proofOfWorkResult;
                     let maxNumber = response.proofOfWorkMaxNumber;
 
-                    _this.isLocked = true;
+                    _this.isSolvingProofOfWork = true;
                     _this.solvePoWPuzzle(response.submitToken, targetHash, maxNumber);
                 } else {
                     _this.containerElement.classList.remove('mosparo__loading');
+                    _this.isLocked = false;
                 }
             } else if (response.security) {
                 _this.processSecurityResponse(response);
@@ -339,21 +343,22 @@ function mosparo(containerId, url, uuid, publicKey, options)
                     setTimeout(function () { _this.requestSubmitToken() }, (response.forSeconds + 1) * 1000);
                 }
             } else {
-                _this.containerElement.classList.remove('mosparo__loading');
-                _this.containerElement.classList.add('mosparo__invalid');
-
-                _this.showError(_this.getMessage('errorGotNoToken'));
+                _this.handleServerError(_this.getMessage('errorNoSubmitTokenAvailable'));
             }
         }, function () {
-            _this.containerElement.classList.remove('mosparo__loading');
-            _this.containerElement.classList.add('mosparo__invalid');
-
-            _this.showError(_this.getMessage('errorInternalError'));
+            _this.handleServerError(_this.getMessage('errorInternalError'));
         });
     }
 
     this.onSubmit = function (ev) {
         if (_this.invisible) {
+            if (_this.isLocked && !_this.isSolvingProofOfWork) {
+                ev.preventDefault();
+                ev.stopImmediatePropagation();
+
+                return;
+            }
+
             if (!_this.checkboxFieldElement.checked || !_this.verifyCheckedFormData()) {
                 _this.loaderContainerElement.classList.add('mosparo__loader-visible');
 
@@ -365,6 +370,11 @@ function mosparo(containerId, url, uuid, publicKey, options)
 
                 if (_this.options.onValidateFormInvisible !== null) {
                     _this.options.onValidateFormInvisible();
+                }
+
+                if (_this.isSolvingProofOfWork) {
+                    _this.checkFormAfterLocked = true;
+                    return;
                 }
 
                 _this.checkForm();
@@ -385,11 +395,6 @@ function mosparo(containerId, url, uuid, publicKey, options)
 
     this.checkForm = function () {
         if (this.isLocked) {
-            return;
-        }
-
-        if (this.submitTokenElement.value === '') {
-            _this.handleServerError(_this.getMessage('errorNoSubmitTokenAvailable'));
             return;
         }
 
@@ -805,8 +810,6 @@ function mosparo(containerId, url, uuid, publicKey, options)
 
     this.countDown = function () {
         if (this.countdownSeconds === 0) {
-            this.isLocked = false;
-
             this.containerElement.classList.remove('mosparo__loading');
             this.errorMessageElement.classList.remove('mosparo__error-message-visible');
 
@@ -1009,6 +1012,12 @@ function mosparo(containerId, url, uuid, publicKey, options)
         this.proofOfWorkNumber = selectedNumber;
         this.containerElement.classList.remove('mosparo__loading');
         this.isLocked = false;
+        this.isSolvingProofOfWork = false;
+
+        if (this.checkFormAfterLocked) {
+            this.checkForm();
+            this.checkFormAfterLocked = false;
+        }
     }
 
     this.debug = function (message) {
