@@ -4,7 +4,6 @@ accessibility:
   protectedBy: El mosparo protegeix aquest formulari contra l'spam.
 label: Accepto que les entrades del formulari es comproven per detectar brossa i s'emmagatzemen xifrades durant 14 dies.
 error:
-  gotNoToken: El mosparo no ha retornat cap testimoni de tràmet.
   internalError: Alguna cosa no ha anat bé. Torneu a intentar-ho.
   noSubmitTokenAvailable: No hi ha cap testimoni de tràmet disponible. No és possible validar aquest formulari.
   spamDetected: El nostre sistema de protecció antibrossa ha capturat les vostres dades.

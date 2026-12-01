@@ -8,7 +8,6 @@ error:
   spamDetected: Adatait elkapta a spam elleni védelem.
   lockedOut: Ki vagy zárva. Kérjük, próbálja újra %datetime%.
   delay: Kérése késett. Kérjük, várjon %seconds% másodpercet.
-  gotNoToken: A mosparo nem adott vissza küldési tokent.
   internalError: Hiba történt. Kérjük, próbálja újra.
 hp:
   fieldTitle: Hagyja üresen ezt a mezőt

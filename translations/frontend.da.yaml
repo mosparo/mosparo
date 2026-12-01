@@ -5,7 +5,6 @@ accessibility:
   checkingData: Vi kontrollerer dine data. Vent venligst.
   dataValid: Dine data indeholder ingen spam. Du kan nu indsende formularen.
 error:
-  gotNoToken: ''
   internalError: Der opstod en fejl. Gentag venligst processen.
   noSubmitTokenAvailable: Ingen afsender-token tilgængelig. Dine data kan ikke valideres.
   spamDetected: Dine data indeholder spam.

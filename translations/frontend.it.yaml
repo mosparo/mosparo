@@ -6,7 +6,6 @@ accessibility:
 
   protectedBy: Questo modulo è protetto dallo spam da mosparo.
 error:
-  gotNoToken: mosparo non ha emesso alcun token di invio.
   internalError: Si è verificato un errore. Per favore riprova.
   noSubmitTokenAvailable: Nessun token di invio disponibile. La convalida dei tuoi dati non è possibile.
   spamDetected: I tuoi dati sono stati bloccati dalla nostra protezione antispam.

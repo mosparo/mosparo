@@ -4,7 +4,6 @@ accessibility:
   dataValid: Vaši podaci su validni. Sada možete poslati obrazac.
   protectedBy: Ovaj obrazac je zaštićen od neželjene pošte pomoću mosparo-a.
 error:
-  gotNoToken: mosparo nije vratio token za slanje.
   internalError: Došlo je do greške. Pokušajte ponovo.
   noSubmitTokenAvailable: Nije dostupan token za slanje. Validacija ovog obrasca nije moguća.
   spamDetected: Vaše podatke je uhvatila naša zaštita od neželjene pošte.

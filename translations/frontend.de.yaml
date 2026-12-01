@@ -6,7 +6,6 @@ accessibility:
 
   protectedBy: Dieses Formular ist durch mosparo vor Spam geschützt.
 error:
-  gotNoToken: mosparo hat keinen Absende-Token ausgestellt.
   internalError: Es trat ein Fehler auf. Bitte wiederholen Sie den Vorgang.
   noSubmitTokenAvailable: Kein Absende-Token verfügbar. Die Validierung Ihrer Daten ist nicht möglich.
   spamDetected: Ihre Daten wurden von unserem Spamschutz abgefangen.

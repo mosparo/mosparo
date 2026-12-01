@@ -4,7 +4,6 @@ accessibility:
   dataValid: Vaše údaje jsou platné. Formulář můžete odeslat.
   protectedBy: Tento formulář je chráněn od mosparo.
 error:
-  gotNoToken: mosparo nevrátil žádný odesílací token.
   internalError: Nastala chyba. Zkuste to prosím znovu.
   noSubmitTokenAvailable: Není k dispozici žádný odesílací token. Ověření tohoto formuláře není možné.
   spamDetected: Vaše údaje zachytila naše ochrana proti spamu.

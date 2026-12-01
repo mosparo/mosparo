@@ -4,7 +4,6 @@ accessibility:
   dataValid: Tietosi ovat kelvollisia. Voit nyt lähettää lomakkeen.
   protectedBy: Tämä lomake on suojattu roskapostilta mosparolla.
 error:
-  gotNoToken: mosparo ei palauttanut lähetysavainta.
   internalError: Tapahtui virhe. Ole hyvä ja yritä uudelleen.
   noSubmitTokenAvailable: Lähetysavainta ei ole saatavilla. Lomakketta ei voida varmistaa.
   spamDetected: Tietosi jäi roskapostisuojaltamme kiinni.

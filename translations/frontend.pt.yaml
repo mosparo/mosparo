@@ -4,7 +4,6 @@ accessibility:
   protectedBy: Este formulário está protegido contra spam pela mosparo.
 error:
   internalError: Ocorreu um erro. Por favor, tente outra vez.
-  gotNoToken: mosparo não retornou nenhum token enviado.
   spamDetected: Seus dados foram identificados pela nossa proteção contra spam.
   noSubmitTokenAvailable: Nenhum token de envio disponível. Não é possível fazer a validação deste formulário.
   lockedOut: Você foi temporariamente bloqueado. Por favor, tente novamente após %datetime%.

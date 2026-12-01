@@ -4,7 +4,6 @@ error:
   delay: Liiga sagedased päringud. Palun oota %seconds% sekundit.
   internalError: Tekkis viga. Palun proovi uuesti.
   lockedOut: Sinu päringud on mõneks ajaks blokeeritud. Palun proovi uuesti peale %datetime% .
-  gotNoToken: mosparo päringuvastuses puudus kinnitustunnus.
 hp:
   fieldTitle: Palun jäta see väli tühjaks
 accessibility:

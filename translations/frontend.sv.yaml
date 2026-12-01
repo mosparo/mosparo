@@ -4,7 +4,6 @@ accessibility:
   dataValid: Dina data är giltiga. Nu kan du skicka in formuläret.
   protectedBy: Denna form skyddas från spam av mosparo.
 error:
-  gotNoToken: mosparo returnerade ingen skicka in token.
   internalError: Ett fel uppstod. Var god försök igen.
   noSubmitTokenAvailable: Ingen skicka in token tillgänglig. Validering av detta formulär är inte möjligt.
   spamDetected: Dina data fastnade i vårt spamskydd.

@@ -1,7 +1,6 @@
 error:
   noSubmitTokenAvailable: Submit token nav pieejams. Šīs veidlapas validācija nav iespējama.
   internalError: Notika kļūda. Lūdzu, mēģiniet vēlreiz.
-  gotNoToken: mosparo neatgrieza submit token.
   spamDetected: Jūsu datus notvēra mūsu surogātpasta aizsardzība.
   lockedOut: Bloķēts. Lūdzu, mēģiniet vēlreiz pēc %datetime%.
   delay: Jūsu pieprasījums tika aizkavēts. Lūdzu, pagaidiet %seconds% sekunžu.

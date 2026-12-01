@@ -5,7 +5,6 @@ accessibility:
 error:
   noSubmitTokenAvailable: Không có submit token khả dụng. Không thể xác thực biểu mẫu này.
   spamDetected: Dữ liệu của bạn đã bị phát hiện bởi tính năng chống spam.
-  gotNoToken: mosparo không trả về submit token.
   internalError: Đã có lỗi xảy ra. Vui lòng thử lại.
   lockedOut: Bạn đã bị khóa. Vui lòng thử lại sau %datetime%.
   delay: Yêu cầu của bạn đã bị trì hoãn. Vui lòng đợi %seconds% giây.

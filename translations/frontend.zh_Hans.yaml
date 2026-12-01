@@ -1,7 +1,6 @@
 error:
   delay: 您的请求已被延迟，请等待 %seconds% 秒。
   noSubmitTokenAvailable: 没有可用的提交令牌。无法验证此表单。
-  gotNoToken: mosparo 没有返回提交令牌。
   internalError: 发生错误，请再试一次。
   spamDetected: 您的数据已被我们的垃圾邮件防护功能捕获。
   lockedOut: 您已被锁定，请在%datetime%后重新尝试。

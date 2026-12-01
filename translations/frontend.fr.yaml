@@ -6,7 +6,6 @@ accessibility:
 
   protectedBy: Ce formulaire est protégé contre le spam par mosparo.
 error:
-  gotNoToken: mosparo n'a pas renvoyé de jeton de soumission.
   internalError: Une erreur s’est produite. Veuillez réessayer.
   noSubmitTokenAvailable: Aucun jeton de soumission disponible. Impossible de valider ce formulaire.
   spamDetected: Vos données ont été bloquées par notre protection anti-spam.

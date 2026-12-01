@@ -4,7 +4,6 @@ accessibility:
   dataValid: Sus datos son válidos. Puede enviar el formulario.
   protectedBy: mosparo protege este formulario contra el spam.
 error:
-  gotNoToken: mosparo no devolvió ningún token de envío.
   noSubmitTokenAvailable: No hay token de envío disponible. No es posible validar este formulario.
   spamDetected: Tus datos han sido detectados por nuestra protección antispam.
   lockedOut: Está bloqueado. Inténtalo de nuevo después de %datetime%.

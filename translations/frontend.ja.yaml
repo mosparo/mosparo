@@ -4,7 +4,6 @@ accessibility:
   dataValid: あなたのデータは有効です。フォームを送信できます。
   protectedBy: このフォームはmosparoによってスパムから保護されています。
 error:
-  gotNoToken: mosparoは送信トークンを返しませんでした。
   internalError: エラーが発生しました。もう一度お試しください。
   noSubmitTokenAvailable: 利用可能な送信トークンがありません。このフォームのバリデーションはできません。
   spamDetected: あなたのデータがスパム対策に引っかかりました。

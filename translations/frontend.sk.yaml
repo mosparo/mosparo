@@ -1,7 +1,6 @@
 error:
   spamDetected: Vaše údaje boli prichytené našou ochranou proti spamu.
   internalError: Vyskytla sa chyba. Prosím, skúste to znova.
-  gotNoToken: mosparo nevrátil žiadny token odoslania.
   noSubmitTokenAvailable: Nie je k dispozícii žiadny token na odoslanie. Overenie tohto formulára nie je možné.
   lockedOut: Ste zablokovaní. Skúste to prosím znova po %datetime%.
   delay: Vaša žiadosť bola odložená. Počkajte prosím %seconds% sekúnd.

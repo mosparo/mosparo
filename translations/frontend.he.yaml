@@ -4,7 +4,6 @@ accessibility:
   dataValid: המידע אומת בהצלחה. ניתן להגיש את הטופס.
   protectedBy: הטופס מוגן מספאם באמצעות mosparo.
 error:
-  gotNoToken: לא התקבל טוקן למשלוח מ‪‪mosparo.
   internalError: חלה תקלה. נא לנסות שוב.
   noSubmitTokenAvailable: לא התקבל טוקן למשלוח. לא ניתן לאמת את הטופס.
   spamDetected: הגשת המידע נחסמה במנגנון הגנה מספאם.

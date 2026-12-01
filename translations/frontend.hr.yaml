@@ -2,7 +2,6 @@ error:
   internalError: Dogodila se greška. Molimo ponovite postupak.
   noSubmitTokenAvailable: Nije dostupan token za slanje. Validacija vaših podataka nije moguća.
   spamDetected: Vaše podatke je uhvatila naša zaštita od neželjene pošte.
-  gotNoToken: mosparo nije izdao token za slanje.
   lockedOut: Privremeno ste zabranjeni. Pokušajte ponovno nakon %datetime%.
   delay: Vaš zahtjev je odgođen. Pričekajte %seconds% s.
 label: Prihvaćam da se unosi obrasca provjeravaju na spam i pohranjuju šifrirani 14 dana.

@@ -3,7 +3,6 @@ accessibility:
   dataValid: Data Anda valid. Sekarang Anda dapat mengirimkan formulir.
   protectedBy: Formulir ini dilindungi dari spam oleh mosparo.
 error:
-  gotNoToken: Ketika kesalahan ini muncul, mosparo tidak secara tepat mengembalikan tanda terimanya. Ini bisa menjadi kesalahan umum dengan mosparo atau masalah dengan pengaturan keamanan.
   internalError: Sebuah kesalahan terjadi. Tolong coba lagi.
   spamDetected: Data Anda terdeteksi oleh perlindungan spam kami.
   delay: Permintaanmu tertunda. Silakan tunggu %seconds% detik.

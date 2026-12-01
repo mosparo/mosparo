@@ -9,6 +9,5 @@ error:
   spamDetected: Uw gegevens zijn door onze spambeveiliging tegengehouden.
   lockedOut: U bent tijdelijk geblokkeerd. Probeer het na %datetime% nogmaals.
   delay: Uw aanvraag is vertraagd. Wacht %seconds%.
-  gotNoToken: mosparo heeft geen token teruggegeven.
 hp:
   fieldTitle: Laat dit veld leeg

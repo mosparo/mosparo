@@ -4,7 +4,6 @@ accessibility:
   dataValid: Twoje dane są prawidłowe. Możesz teraz przesłać formularz.
   protectedBy: Ten formularz jest chroniony przed spamem przez mosparo.
 error:
-  gotNoToken: mosparo nie zwróciło tokena przesyłania.
   internalError: Wystąpił błąd. Proszę spróbować ponownie.
   noSubmitTokenAvailable: Brak dostępnego tokenu przesyłania. Walidacja tego formularza nie jest możliwa.
   spamDetected: Twoje dane zostały przechwycone przez naszą ochronę antyspamową.

@@ -4,7 +4,6 @@ accessibility:
   dataValid: Veriniz geçerlidir. Şimdi formu gönderebilirsiniz.
   protectedBy: Bu form mosparo tarafından spamdan korunuyor.
 error:
-  gotNoToken: mosparo gönderilen jetonu iade etmedi.
   internalError: Bir hata oluştu. Lütfen tekrar deneyin.
   noSubmitTokenAvailable: Gönderme belirteci yok. Bu formun doğrulanması mümkün değildir.
   spamDetected: Veriniz spam korumamız tarafından yakalandı.
