@@ -104,7 +104,7 @@ function mosparo(containerId, url, uuid, publicKey, options)
         }
 
         this.containerElement.classList.add('mosparo__container', 'mosparo__' + this.uuid);
-        this.containerElement.setAttribute('lang', this.messages.locale);
+        this.containerElement.setAttribute('lang', this.convertLocaleInHtmlFormat(this.messages.locale));
 
         if (this.options.forceInvisible) {
             this.containerElement.classList.add('mosparo__force-invisible-mode');
@@ -868,7 +868,7 @@ function mosparo(containerId, url, uuid, publicKey, options)
     this.updateMessages = function (messages) {
         this.messages = messages;
 
-        this.containerElement.setAttribute('lang', this.messages.locale);
+        this.containerElement.setAttribute('lang', this.convertLocaleInHtmlFormat(this.messages.locale));
 
         this.labelElement.textContent = this.getMessage('label');
     }
@@ -959,7 +959,7 @@ function mosparo(containerId, url, uuid, publicKey, options)
         }
 
         for (let locale of languages) {
-            locale = locale.replace('-', '_');
+            locale = locale.replaceAll('-', '_');
 
             if (
                 typeof this.options.customMessages[locale] != 'undefined' &&
@@ -967,7 +967,7 @@ function mosparo(containerId, url, uuid, publicKey, options)
                 this.options.customMessages[locale][messageKey]
             ) {
                 if (messageKey === 'label') {
-                    this.containerElement.setAttribute('lang', locale);
+                    this.containerElement.setAttribute('lang', this.convertLocaleInHtmlFormat(locale));
                 }
 
                 return this.options.customMessages[locale][messageKey];
@@ -975,6 +975,10 @@ function mosparo(containerId, url, uuid, publicKey, options)
         }
 
         return this.messages[messageKey];
+    }
+
+    this.convertLocaleInHtmlFormat = function (locale) {
+        return locale.replaceAll('_', '-');
     }
 
     this.generateHash = async function (data) {
