@@ -67,7 +67,7 @@ class ApiSubscriber implements EventSubscriberInterface
         $request = $event->getRequest();
 
         // If the route is not a frontend api route, we do nothing
-        if (strpos($request->attributes->get('_route'), 'frontend_api_') !== 0) {
+        if (strpos($request->attributes->get('_route', ''), 'frontend_api_') !== 0) {
             return;
         }
 
@@ -105,6 +105,7 @@ class ApiSubscriber implements EventSubscriberInterface
         }
 
         foreach ($project->getHosts() as $host) {
+            $host = mb_strtolower($host);
             if ($host === $originHost) {
                 return true;
             } else if (strpos($host, '*') === 0 && $this->matchingOrigin($host, $originHost)) {
