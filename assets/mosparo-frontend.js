@@ -62,6 +62,7 @@ function mosparo(containerId, url, uuid, publicKey, options)
     this.checkedFormData = null;
     this.stateReset = true;
     this.proofOfWorkNumber = null;
+    this.proofOfWorkTargetHash = null;
     this.isSolvingProofOfWork = false;
     this.checkFormAfterLocked = false;
     this.metadata = {};
@@ -327,17 +328,19 @@ function mosparo(containerId, url, uuid, publicKey, options)
 
                 _this.submitTokenElement.value = response.submitToken;
                 _this.containerElement.classList.remove('mosparo__invalid');
+                _this.isSolvingProofOfWork = false;
+                _this.proofOfWorkTargetHash = null;
 
                 if ('honeypotFieldName' in response && response.honeypotFieldName) {
                     _this.addHoneypotField(response.honeypotFieldName);
                 }
 
                 if ('proofOfWorkResult' in response && response.proofOfWorkResult && (!_this.options.isMultiStepForm || _this.options.isLastStep)) {
-                    let targetHash = response.proofOfWorkResult;
+                    _this.proofOfWorkTargetHash = response.proofOfWorkResult;
                     let maxNumber = response.proofOfWorkMaxNumber;
 
                     _this.isSolvingProofOfWork = true;
-                    _this.solvePoWPuzzle(response.submitToken, targetHash, maxNumber);
+                    _this.solvePoWPuzzle(response.submitToken, _this.proofOfWorkTargetHash, maxNumber);
                 } else {
                     _this.containerElement.classList.remove('mosparo__loading');
                     _this.isLocked = false;
@@ -1019,6 +1022,10 @@ function mosparo(containerId, url, uuid, publicKey, options)
             startNumber = 0
         }
 
+        if (targetHash !== this.proofOfWorkTargetHash) {
+            return;
+        }
+
         for (let i = startNumber; i <= maxNumber; i++) {
             let hash = await this.generateHash(submitToken + i);
 
@@ -1033,6 +1040,10 @@ function mosparo(containerId, url, uuid, publicKey, options)
                 }, 1);
                 return;
             }
+        }
+
+        if (targetHash !== this.proofOfWorkTargetHash) {
+            return;
         }
 
         this.proofOfWorkNumber = selectedNumber;
