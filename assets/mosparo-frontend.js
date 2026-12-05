@@ -55,6 +55,7 @@ function mosparo(containerId, url, uuid, publicKey, options)
     this.hpFieldElement = null;
     this.loaderContainerElement = null;
 
+    this.retryTimeout = null;
     this.countdownInterval = null;
     this.countdownSeconds = 0;
     this.isLocked = true;
@@ -320,7 +321,12 @@ function mosparo(containerId, url, uuid, publicKey, options)
             }
 
             if (response.submitToken) {
+                if (_this.retryTimeout) {
+                    clearTimeout(_this.retryTimeout);
+                }
+
                 _this.submitTokenElement.value = response.submitToken;
+                _this.containerElement.classList.remove('mosparo__invalid');
 
                 if ('honeypotFieldName' in response && response.honeypotFieldName) {
                     _this.addHoneypotField(response.honeypotFieldName);
@@ -339,8 +345,8 @@ function mosparo(containerId, url, uuid, publicKey, options)
             } else if (response.security) {
                 _this.processSecurityResponse(response);
 
-                if (response.type === 'delay') {
-                    setTimeout(function () { _this.requestSubmitToken() }, (response.forSeconds + 1) * 1000);
+                if (typeof response.forSeconds !== 'undefined') {
+                    _this.requestSubmitTokenWithDelay(response.forSeconds + 1);
                 }
             } else {
                 _this.handleServerError(_this.getMessage('errorNoSubmitTokenAvailable'));
@@ -348,6 +354,18 @@ function mosparo(containerId, url, uuid, publicKey, options)
         }, function () {
             _this.handleServerError(_this.getMessage('errorInternalError'));
         });
+    }
+
+    this.requestSubmitTokenWithDelay = function (delayInSeconds) {
+        if (delayInSeconds > 86400) {
+            return;
+        }
+
+        if (this.retryTimeout) {
+            clearTimeout(this.retryTimeout);
+        }
+
+        this.retryTimeout = setTimeout(function () { _this.requestSubmitToken() }, delayInSeconds * 1000);
     }
 
     this.onSubmit = function (ev) {
@@ -507,8 +525,8 @@ function mosparo(containerId, url, uuid, publicKey, options)
                 _this.setHpFieldElementDisabled(false);
                 _this.processSecurityResponse(response);
 
-                if (response.type === 'delay') {
-                    setTimeout(function () { _this.requestSubmitToken() }, (response.forSeconds + 1) * 1000);
+                if (typeof response.forSeconds !== 'undefined') {
+                    _this.requestSubmitTokenWithDelay(response.forSeconds + 1);
                 }
             } else {
                 _this.checkboxFieldElement.checked = false;
@@ -802,6 +820,10 @@ function mosparo(containerId, url, uuid, publicKey, options)
         } else if (response.type === 'delay') {
             this.showDelayError(this.getMessage('errorDelay'), response.forSeconds);
             this.updateAccessibleStatus(this.getMessage('errorDelay').replace('%seconds%', response.forSeconds));
+
+            if (this.countdownInterval) {
+                clearInterval(this.countdownInterval);
+            }
 
             this.countdownSeconds = response.forSeconds;
             this.countdownInterval = setInterval(function () { _this.countDown() }, 1000);

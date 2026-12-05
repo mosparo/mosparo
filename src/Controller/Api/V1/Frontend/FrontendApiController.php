@@ -474,12 +474,13 @@ class FrontendApiController extends AbstractController
                 'security' => true,
                 'type' => 'lockout',
                 'until' => $result->getValidUntil()->format(DateTimeInterface::ATOM),
+                'forSeconds' => $result->getValidUntil()->getTimestamp() - (new DateTime())->getTimestamp(),
             ];
         } else if ($result instanceof Delay) {
             $data = [
                 'security' => true,
                 'type' => 'delay',
-                'forSeconds' => $result->getDuration(),
+                'forSeconds' => $result->getValidUntil()->getTimestamp() - (new DateTime())->getTimestamp(),
                 'now' => (new DateTime())->format(DateTimeInterface::ATOM)
             ];
         }
