@@ -213,7 +213,7 @@ class FinalizeUpdateController extends AbstractController
             'mosparo_finalize_update' => false,
         ]);
 
-        $oldInstalledVersion = $request->query->get('oldVersion');
+        $oldInstalledVersion = $request->query->get('oldVersion', '');
         $showGeoIp2Info = false;
         if ($this->configHelper->getEnvironmentConfigValue('geoipActive', false)) {
             $showGeoIp2Info = (
