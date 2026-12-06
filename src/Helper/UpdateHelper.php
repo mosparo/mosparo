@@ -448,8 +448,16 @@ class UpdateHelper
         }
 
         $fileHandler = fopen($destinationFilePath, 'w');
-        foreach ($client->stream($response) as $chunk) {
-            fwrite($fileHandler, $chunk->getContent());
+        if (!$fileHandler) {
+            throw new Exception(sprintf('Cannot open the destination file path "%s".', $destinationFilePath));
+        }
+
+        try {
+            foreach ($client->stream($response) as $chunk) {
+                fwrite($fileHandler, $chunk->getContent());
+            }
+        } finally {
+            fclose($fileHandler);
         }
     }
 
