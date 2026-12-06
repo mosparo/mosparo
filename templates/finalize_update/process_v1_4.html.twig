@@ -44,7 +44,7 @@
 
             function processTasks()
             {
-                $.post('{{ path('administration_update_finalize_process_v1_4') }}', { process: true, token: '{{ csrf_token('process-tasks') }}'}, function (responseData) {
+                $.post('{{ path('update_finalize_process_v1_4') }}', { process: true, token: '{{ csrf_token('process-tasks') }}'}, function (responseData) {
                     failedAttempts = 0;
 
                     if (responseData.finished) {

@@ -95,7 +95,7 @@ class SetupSubscriber implements EventSubscriberInterface
             $noRedirectsRoutes = [
                 'administration_update_execute',
                 'administration_update_execute_update',
-                'administration_update_finalize',
+                'update_finalize',
                 'frontend_api_request_submit_token',
                 'frontend_api_check_form_data',
                 'verification_api_verify',
@@ -107,7 +107,7 @@ class SetupSubscriber implements EventSubscriberInterface
                 return;
             }
 
-            $event->setResponse(new RedirectResponse($this->router->generate('administration_update_finalize')));
+            $event->setResponse(new RedirectResponse($this->router->generate('update_finalize')));
         }
     }
 }

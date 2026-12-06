@@ -37,7 +37,7 @@ class UpdateExtension extends AbstractExtension implements GlobalsInterface
     {
         $request = $this->requestStack->getMainRequest();
         $route = $request->attributes->get('_route');
-        if (!$this->security->isGranted('ROLE_ADMIN') || $route === 'administration_update_finalize') {
+        if (!$this->security->isGranted('ROLE_ADMIN') || $route === 'update_finalize') {
             return [];
         }
 
