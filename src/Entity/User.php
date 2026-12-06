@@ -367,6 +367,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
             return;
         }
 
+        // Fill the array to have 6 items to prevent issues after updating to v1.6.x
+        $data = array_pad($data, 6, null);
+
         [
             $this->id,
             $this->email,
