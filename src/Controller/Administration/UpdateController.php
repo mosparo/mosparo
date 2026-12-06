@@ -155,7 +155,7 @@ class UpdateController extends AbstractController
     {
         try {
             $this->updateHelper->getCachedUpdateData(true);
-        } catch (Exception $e) {
+        } catch (\Exception $e) {
             $this->addFlash('error', $this->translator->trans(
                 'administration.update.check.message.errorCheckingForUpdates',
                 ['%errorMessage%' => $e->getMessage()],

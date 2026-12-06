@@ -77,7 +77,14 @@ class UpdateMosparoCommand extends Command
             }
         }
 
-        $this->updateHelper->getCachedUpdateData(true);
+        try {
+            $this->updateHelper->getCachedUpdateData(true);
+        } catch (\Exception $e) {
+            $output->writeln(sprintf('An error occurred while checking for updates. Error: %s', $e->getMessage()));
+
+            return Command::FAILURE;
+        }
+
         if (!$this->updateHelper->isUpdateAvailable() && !$this->updateHelper->isUpgradeAvailable()) {
             $output->writeln('No updates available.');
 
