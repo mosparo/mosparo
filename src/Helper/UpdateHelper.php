@@ -326,6 +326,9 @@ class UpdateHelper
      */
     public function updateMosparo(array $versionData): bool
     {
+        $filePath = null;
+        $sourcePath = null;
+
         try {
             $destinationPath = PathUtil::prepareFilePath($this->projectDirectory);
 
@@ -376,10 +379,16 @@ class UpdateHelper
 
             // Cleanup
             $this->output(new UpdateMessage('cleanup', UpdateMessage::STATUS_IN_PROGRESS, 'Cleanup the files'));
-            $this->cleanup($filePath, $sourcePath);
+            // The real cleanup happens in the finally below.
         } catch (\Exception $e) {
             $this->output(new UpdateMessage('error', UpdateMessage::STATUS_ERROR, $e->getMessage()));
             return false;
+        } finally {
+            try {
+                $this->cleanup($filePath, $sourcePath);
+            } catch (\Exception) {
+                // We ignore potential errors.
+            }
         }
 
         return true;
@@ -1041,12 +1050,20 @@ class UpdateHelper
      * @param string $filePath
      * @param string $sourcePath
      */
-    protected function cleanup(string $filePath, string $sourcePath)
+    protected function cleanup(?string $filePath, ?string $sourcePath)
     {
-        $this->fileSystem->remove([
-            $filePath,
-            $sourcePath,
-        ]);
+        $paths = [];
+        if ($filePath) {
+            $paths[] = $filePath;
+        }
+
+        if ($sourcePath) {
+            $paths[] = $sourcePath;
+        }
+
+        if (!empty($paths)) {
+            $this->fileSystem->remove($paths);
+        }
 
         // Clear the cache
         $directoryIterator = new \DirectoryIterator($this->cacheDirectory);
