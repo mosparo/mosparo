@@ -860,8 +860,6 @@ account:
       intro: Veuillez saisir le code visible dans votre application d'authentification ci-dessous pour vérifier la configuration.
     message:
       successfullyDisabled: L'authentification à deux facteurs a bien été désactivée sur votre compte.
-    error:
-      verificationFailed: La vérification de l'authentification à deux facteurs à échoué. Veuillez recommencer.
   title: Compte
   backToOverview: Revenir à la vue d'ensemble
   settings:
@@ -907,8 +905,6 @@ password:
     action: Envoyer l'e-mail de réinitialisation du mot de passe
     form:
       email: Adresse e-mail
-    message:
-      failedToSendEmail: "En raison d'un problème technique, l'e-mail n'a pas pu être envoyé. Veuillez réessayer plus tard. Message d'erreur : %errorMessage%"
   emailSent:
     title: E-mail de réinitialisation du mot de passe envoyé
     infoEmailWithLink: Si un compte existant correspond à votre adresse e-mail, nous venons de vous envoyer un e-mail contenant un lien vous permettant de réinitialiser votre mot de passe. Ce lien expirera dans %time%.

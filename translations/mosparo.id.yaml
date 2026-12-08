@@ -758,8 +758,6 @@ account:
       title: Siapkan autentikasi dua faktor
       textManually: Alih-alih memindai kode QR, Anda dapat memasukkan kode berikut secara manual ke dalam aplikasi autentikasi.
       intro: Harap pindai kode QR ini dengan aplikasi autentikasi di ponsel cerdas anda. Dan anda dapat menggunakan Google Authenticator, Microsoft Authenticator, atau aplikasi serupa.
-    error:
-      verificationFailed: Verifikasi otentikasi dua faktor gagal. Silakan ulangi prosesnya.
     message:
       successfullyDisabled: Autentikasi dua faktor berhasil dinonaktifkan untuk akun Anda.
     verify:
@@ -794,8 +792,6 @@ password:
       email: Email
     title: Reset kata sandi
     intro: Masukan alamat email anda dan kami akan mengirim tautan reset kata sandi.
-    message:
-      failedToSendEmail: 'Karena kesalahan teknis, email tidak dapat dikirim. Coba lagi nanti. Pesan kesalahan: %errorMessage%'
   emailSent:
     title: Email setel ulang kata sandi dikirim
     infoSpamFolder: Jika Anda tidak menerima email, harap periksa folder spam Anda atau %linkStart%try again%linkEnd%.
