@@ -10,6 +10,7 @@ use Mosparo\Entity\RulePackage;
 use Mosparo\Entity\SecurityGuideline;
 use Mosparo\Entity\SubmissionRule;
 use Mosparo\Entity\Translation;
+use Mosparo\Enum\LanguageSource;
 use Mosparo\Enum\RulePackageType;
 use Mosparo\Enum\TranslationKey;
 use Mosparo\Exception\ImportException;
@@ -365,6 +366,20 @@ class ImportHelper
                 'oldValue' => $project->getStatisticStorageLimit(),
                 'newValue' => $importData['statisticStorageLimit']
             ];
+        }
+
+        // The language source is an enumeration, so the import file contains its value. An unknown value is
+        // ignored instead of stopping the import, because the file can come from a newer mosparo.
+        if (isset($importData['languageSource'])) {
+            $languageSource = LanguageSource::tryFrom(intval($importData['languageSource']));
+
+            if ($languageSource !== null && $project->getLanguageSource() !== $languageSource) {
+                $changes[] = [
+                    'key' => 'languageSource',
+                    'oldValue' => $project->getLanguageSource()->value,
+                    'newValue' => $languageSource->value
+                ];
+            }
         }
 
         if (isset($importData['silentModeEnabled']) && $project->isSpamDataReturned() !== $importData['silentModeEnabled']) {
@@ -752,7 +767,7 @@ class ImportHelper
     {
         foreach ($sectionChanges as $change) {
             $key = $change['key'];
-            if (in_array($key, ['name', 'description', 'hosts', 'status', 'spamScore', 'statisticStorageLimit', 'silentModeEnabled', 'spamDataReturned', 'metadataAllowed', 'metadataReturned', 'apiDebugMode', 'verificationSimulationMode'])) {
+            if (in_array($key, ['name', 'description', 'hosts', 'status', 'spamScore', 'statisticStorageLimit', 'languageSource', 'silentModeEnabled', 'spamDataReturned', 'metadataAllowed', 'metadataReturned', 'apiDebugMode', 'verificationSimulationMode'])) {
                 switch ($key) {
                     case 'name':
                         $project->setName($change['newValue']);
@@ -771,6 +786,9 @@ class ImportHelper
                     break;
                     case 'statisticStorageLimit':
                         $project->setStatisticStorageLimit($change['newValue']);
+                    break;
+                    case 'languageSource':
+                        $project->setLanguageSource(LanguageSource::from($change['newValue']));
                     break;
                     case 'silentModeEnabled':
                         $project->setSilentModeEnabled($change['newValue']);
