@@ -63,6 +63,7 @@ class ExportHelper
             $data['status'] = $project->getStatus();
             $data['spamScore'] = $project->getSpamScore();
             $data['statisticStorageLimit'] = $project->getStatisticStorageLimit();
+            $data['languageSource'] = $project->getLanguageSource()->value;
             $data['silentModeEnabled'] = $project->isSilentModeEnabled();
             $data['spamDataReturned'] = $project->isSpamDataReturned();
             $data['metadataAllowed'] = $project->isMetadataAllowed();

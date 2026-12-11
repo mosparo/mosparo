@@ -2521,16 +2521,16 @@
         },
         {
             "name": "mosparo/specifications",
-            "version": "v7.1",
+            "version": "v7.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/mosparo/specifications.git",
-                "reference": "5a855cb31ca60f235dfb654da4bed559759a0273"
+                "reference": "ad7735b8237fb4208ab9c570b92640a125d27171"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/mosparo/specifications/zipball/5a855cb31ca60f235dfb654da4bed559759a0273",
-                "reference": "5a855cb31ca60f235dfb654da4bed559759a0273",
+                "url": "https://api.github.com/repos/mosparo/specifications/zipball/ad7735b8237fb4208ab9c570b92640a125d27171",
+                "reference": "ad7735b8237fb4208ab9c570b92640a125d27171",
                 "shasum": ""
             },
             "require": {
@@ -2565,9 +2565,9 @@
             ],
             "support": {
                 "issues": "https://github.com/mosparo/specifications/issues",
-                "source": "https://github.com/mosparo/specifications/tree/v7.1"
+                "source": "https://github.com/mosparo/specifications/tree/v7.2"
             },
-            "time": "2026-11-16T08:37:13+00:00"
+            "time": "2026-12-09T18:47:31+00:00"
         },
         {
             "name": "nelmio/security-bundle",

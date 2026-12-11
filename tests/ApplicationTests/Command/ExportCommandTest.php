@@ -6,6 +6,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Mosparo\Entity\Project;
 use Mosparo\Entity\ProjectMember;
 use Mosparo\Entity\User;
+use Mosparo\Enum\LanguageSource;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Console\Command\Command;
@@ -84,6 +85,26 @@ class ExportCommandTest extends KernelTestCase
 
         $this->assertEquals(Command::SUCCESS, $returnCode);
         $this->assertStringContainsString(self::PROJECT_NAME, $commandTester->getDisplay());
+    }
+
+    public function testExportProjectWithTheLanguageSource(): void
+    {
+        $project = $this->createProject();
+        $project->setLanguageSource(LanguageSource::HTML_BROWSER_FALLBACK);
+
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
+        $entityManager->flush();
+
+        $filePath = tempnam(sys_get_temp_dir(), 'mosparo-export-test');
+        $commandTester = $this->createCommandTester();
+
+        $returnCode = $commandTester->execute(['projectId' => self::UUID, 'filePath' => $filePath]);
+
+        $exportData = json_decode(file_get_contents($filePath), true);
+        unlink($filePath);
+
+        $this->assertEquals(Command::SUCCESS, $returnCode);
+        $this->assertEquals(LanguageSource::HTML_BROWSER_FALLBACK->value, $exportData['project']['languageSource']);
     }
 
     public function testExportProjectWithUnknownUuid(): void
