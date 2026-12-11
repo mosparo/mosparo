@@ -6,6 +6,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Mosparo\Entity\Project;
 use Mosparo\Entity\ProjectMember;
 use Mosparo\Entity\User;
+use Mosparo\Enum\LanguageSource;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Console\Command\Command;
@@ -95,6 +96,41 @@ class ImportCommandTest extends KernelTestCase
 
         $this->assertEquals(Command::SUCCESS, $returnCode);
         $this->assertStringContainsString('no changes are available', $commandTester->getDisplay());
+    }
+
+    protected function loadProject(): Project
+    {
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
+        $entityManager->clear();
+
+        return $entityManager->getRepository(Project::class)->findOneBy(['uuid' => self::UUID]);
+    }
+
+    public function testImportTheLanguageSource(): void
+    {
+        $project = $this->createProject();
+
+        // A new project uses the browser language, so the value in the import file is a real change and the
+        // assertion at the end cannot pass by accident.
+        $this->assertEquals(LanguageSource::BROWSER_FALLBACK, $project->getLanguageSource());
+
+        $filePath = $this->exportProject(self::UUID);
+        $importData = json_decode(file_get_contents($filePath), true);
+        $importData['project']['languageSource'] = LanguageSource::HTML_BROWSER_FALLBACK->value;
+        file_put_contents($filePath, json_encode($importData));
+
+        $commandTester = $this->createCommandTester('mosparo:import');
+        $returnCode = $commandTester->execute([
+            'projectId' => self::UUID,
+            'filePath' => $filePath,
+            '--generalSettings' => true,
+            '--force' => true,
+        ]);
+
+        unlink($filePath);
+
+        $this->assertEquals(Command::SUCCESS, $returnCode);
+        $this->assertEquals(LanguageSource::HTML_BROWSER_FALLBACK, $this->loadProject()->getLanguageSource());
     }
 
     public function testImportWithUnknownUuid(): void
