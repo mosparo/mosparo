@@ -382,10 +382,10 @@ class ImportHelper
             }
         }
 
-        if (isset($importData['silentModeEnabled']) && $project->isSpamDataReturned() !== $importData['silentModeEnabled']) {
+        if (isset($importData['silentModeEnabled']) && $project->isSilentModeEnabled() !== $importData['silentModeEnabled']) {
             $changes[] = [
                 'key' => 'silentModeEnabled',
-                'oldValue' => $project->isSpamDataReturned(),
+                'oldValue' => $project->isSilentModeEnabled(),
                 'newValue' => $importData['silentModeEnabled']
             ];
         }
