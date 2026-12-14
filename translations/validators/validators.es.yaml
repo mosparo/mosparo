@@ -15,6 +15,8 @@ tools:
   import:
     importFile:
       correctFile: Por favor, suba un fichero JSON válido.
+  ruleTester:
+    chooseRuleOrRulePackages: Por favor, elija lo que desea probar, ya sea reglas o paquetes de reglas.
 honeypotField:
   nameHasInvalidCharacter: Por favor utilice sólo letras, números y el carácter guión (-).
 administration:
@@ -23,9 +25,19 @@ administration:
       ownIpNotInAllowList: Su dirección IP no está permitida en la lista de permitidas. Por favor añada su dirección IP a la lista.
 securityGuideline:
   dynamicComplexityHigher: La complejidad máxima debe ser mayor o igual que la complejidad normal.
+  atLeastOneCriterionRequired: La directriz de seguridad requiere al menos un criterio.
+  asNumberNotNumeric: El número AS no es un número.
 webCronJob:
   webCronJobIntervalAtLeast5Minutes: El intérvalo del trabajo cron de la web debe ser por lo menos 5 minutos o más.
   geoIpRefreshIntervalAtLeast1Day: El intérvalo de refresco de GeoIP2 debe ser al menos de un día o más.
 hosts:
   hostContainsProtocol: Este servidor tiene un protocolo. Por favor introduzca el servidor sin el protocolo (por ejemplo, ejemplo.com en vez de https://ejemplo.com).
   hostContainsInvalidCharacter: Este servidor contiene carácteres no válidos. En este campo sólo se permiten, carácteres (a-z), números (0-9), guiones, puntos, dos puntos y el asterisco (*).
+ipAllowList:
+  itemInvalid: El elemento '%item%' no es una dirección IP o subred válida.
+translation:
+  locale:
+    invalidFormat: Por favor, especifique el código regional en el formato correcto. Introduzca un código de idioma de dos caracteres o una combinación del código de dos caracteres junto con el código de país.
+rulePackage:
+  source:
+    invalidAbsolutePath: Por favor, especifique una ruta absoluta sin el esquema.
