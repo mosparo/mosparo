@@ -27,8 +27,9 @@ honeypotField:
   nameHasInvalidCharacter: N'utilisez que des lettres, nombres ou tirets (-) 
     s'il vous plaît.
 securityGuideline:
-  atLeastOneCriterionRequired: Les directives de sécurité nécessitent au moins un
-    critère.
+  atLeastOneCriterionRequired: Les directives de sécurité nécessitent au moins 
+    un critère.
+  asNumberNotNumeric: Le numéro d'AS n'est pas un nombre.
 webCronJob:
   geoIpRefreshIntervalAtLeast1Day: L'intervall de rafraichissement de GeoIP2 
     doit être d'un jour ou plus.
