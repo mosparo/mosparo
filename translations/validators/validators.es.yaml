@@ -1,6 +1,7 @@
 settings:
   mosparoName:
-    colonNotAllowed: El carácter dos puntos (:) no está permitido en el nombre de la instalación de mosparo.
+    colonNotAllowed: El carácter dos puntos (:) no está permitido en el nombre 
+      de la instalación de mosparo.
 password:
   request:
     form:
@@ -11,21 +12,66 @@ password:
       notBlank: Por favor introduzca una contraseña.
       length: Su password debe contener por lo menos {{ limit }} carácteres.
       passwordMustMatch: Los campos de contraseña deben coincidir.
+      tooWeak: La contraseña es demasiado débil. Una contraseña más larga o una 
+        frase de contraseña que consista en varias palabras aleatorias es más 
+        eficaz.
+      compromised: Esta contraseña a aparecido en violaciones de datos conocidas
+        y no debe ser utilizada. Por favor, elija una diferente.
 tools:
   import:
     importFile:
       correctFile: Por favor, suba un fichero JSON válido.
+  ruleTester:
+    chooseRuleOrRulePackages: Por favor, elija lo que desea probar, ya sea 
+      reglas o paquetes de reglas.
 honeypotField:
-  nameHasInvalidCharacter: Por favor utilice sólo letras, números y el carácter guión (-).
+  nameHasInvalidCharacter: Por favor utilice sólo letras, números y el carácter 
+    guión (-).
 administration:
   security:
     backendAccess:
-      ownIpNotInAllowList: Su dirección IP no está permitida en la lista de permitidas. Por favor añada su dirección IP a la lista.
+      ownIpNotInAllowList: Su dirección IP no está permitida en la lista de 
+        permitidas. Por favor añada su dirección IP a la lista.
 securityGuideline:
-  dynamicComplexityHigher: La complejidad máxima debe ser mayor o igual que la complejidad normal.
+  dynamicComplexityHigher: La complejidad máxima debe ser mayor o igual que la 
+    complejidad normal.
+  atLeastOneCriterionRequired: La directriz de seguridad requiere al menos un 
+    criterio.
+  asNumberNotNumeric: El número AS no es un número.
 webCronJob:
-  webCronJobIntervalAtLeast5Minutes: El intérvalo del trabajo cron de la web debe ser por lo menos 5 minutos o más.
-  geoIpRefreshIntervalAtLeast1Day: El intérvalo de refresco de GeoIP2 debe ser al menos de un día o más.
+  webCronJobIntervalAtLeast5Minutes: El intérvalo del trabajo cron de la web 
+    debe ser por lo menos 5 minutos o más.
+  geoIpRefreshIntervalAtLeast1Day: El intérvalo de refresco de GeoIP2 debe ser 
+    al menos de un día o más.
 hosts:
-  hostContainsProtocol: Este servidor tiene un protocolo. Por favor introduzca el servidor sin el protocolo (por ejemplo, ejemplo.com en vez de https://ejemplo.com).
-  hostContainsInvalidCharacter: Este servidor contiene carácteres no válidos. En este campo sólo se permiten, carácteres (a-z), números (0-9), guiones, puntos, dos puntos y el asterisco (*).
+  hostContainsProtocol: Este servidor tiene un protocolo. Por favor introduzca 
+    el servidor sin el protocolo (por ejemplo, ejemplo.com en vez de 
+    https://ejemplo.com).
+  hostContainsInvalidCharacter: Este servidor contiene carácteres no válidos. En
+    este campo sólo se permiten, carácteres (a-z), números (0-9), guiones, 
+    puntos, dos puntos y el asterisco (*).
+authMethod:
+  form:
+    constraint:
+      notBlank: Por favor seleccione un cliente OIDC.
+      chooseAction: Elija una de las acciones disponibles.
+ipAllowList:
+  itemInvalid: El elemento '%item%' no es una dirección IP o subred válida.
+translation:
+  locale:
+    invalidFormat: Por favor, especifique el código regional en el formato 
+      correcto. Introduzca un código de idioma de dos caracteres o una 
+      combinación del código de dos caracteres junto con el código de país.
+rules:
+  fieldRule:
+    value:
+      alreadyExists: Este valor ya existe en la regla seleccionada.
+      invalidFormat: El valor no es válido para este tipo de regla de artículo.
+rulePackage:
+  source:
+    invalidAbsolutePath: Por favor, especifique una ruta absoluta sin el 
+      esquema.
+oidcClient:
+  aliasHasInvalidCharacter: Por favor, utilice sólo letras, números, el guión 
+    (-) y el signo de subrayado (_).
+  aliasNotUnique: El alias debe ser único, otro cliente utiliza el mismo alias.

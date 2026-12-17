@@ -546,6 +546,8 @@ settings:
     message:
       successfullySaved: Les paramètres d'apparence ont bien été enregistrés.
       boxRadiusTooLarge: Le logo ne peut être affiché que si l'arrondi de la boîte est en dessous d'une certaine valeur.
+    preview:
+      background: Arrière-plan de l'aperçu
   general:
     apiKeys:
       reissueApiKeys:
@@ -725,6 +727,9 @@ administration:
       title: Téléchargement et mise à jour automatique
       update:
         title: Mise à jour automatique
+      cli:
+        title: CLI
+        intro: 'Utilisez la commande suivante pour télécharger la base de données en ligne de commande :'
     settings:
       title: Paramètres
       getLicenseKey: 'Pour obtenir une clé de licence, vous devez posséder un compte MaxMind. Veuillez consulter le site suivant :'
@@ -741,6 +746,7 @@ administration:
       typeCountry: 'Pays :'
       titleNotAvailable: GeoIP2 non disponible
       messageDatabaseNotAvailable: La base de données de GeoIP2 n'a pas encore été téléchargée ou une erreur s'est produite pendant le téléchargement.
+      typeAsn: "Numéro d'AS :"
   user:
     list:
       roles: Rôles
@@ -808,6 +814,9 @@ administration:
         savedSuccessfully: Le canal de mise à jour a bien été enregistré.
     buttons:
       continue: Continuer
+    upgrade:
+      titleAvailable: Mise à niveau disponible
+      installedVersion: Version majeure installée
   system:
     title: Informations du système
     description: Retrouvez toutes les informations à propos de mosparo.
@@ -860,8 +869,6 @@ account:
       intro: Veuillez saisir le code visible dans votre application d'authentification ci-dessous pour vérifier la configuration.
     message:
       successfullyDisabled: L'authentification à deux facteurs a bien été désactivée sur votre compte.
-    error:
-      verificationFailed: La vérification de l'authentification à deux facteurs à échoué. Veuillez recommencer.
   title: Compte
   backToOverview: Revenir à la vue d'ensemble
   settings:
@@ -907,8 +914,6 @@ password:
     action: Envoyer l'e-mail de réinitialisation du mot de passe
     form:
       email: Adresse e-mail
-    message:
-      failedToSendEmail: "En raison d'un problème technique, l'e-mail n'a pas pu être envoyé. Veuillez réessayer plus tard. Message d'erreur : %errorMessage%"
   emailSent:
     title: E-mail de réinitialisation du mot de passe envoyé
     infoEmailWithLink: Si un compte existant correspond à votre adresse e-mail, nous venons de vous envoyer un e-mail contenant un lien vous permettant de réinitialiser votre mot de passe. Ce lien expirera dans %time%.
@@ -935,6 +940,7 @@ setup:
     types:
       general: Général
       phpExtension: Extensions PHP
+      writeAccess: Accès en écriture
     subtypes:
       minPhpVersion: Version minimale de PHP
     results:
@@ -942,6 +948,8 @@ setup:
       missing: Manquant
       okay: Valide
       notOkay: Invalide
+      writable: Accessible en écriture
+      notWritable: Non accessible en écriture
     optional: facultatif
   database:
     title: Base de données

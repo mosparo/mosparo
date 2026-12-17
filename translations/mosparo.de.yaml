@@ -1555,10 +1555,6 @@ account:
     message:
       successfullyDisabled: Zwei-Faktor-Authentifizierung wurde für Ihren Account erfolgreich deaktiviert.
 
-    error:
-      verificationFailed: Die Verifizierung der Zwei-Faktor-Authentifizierung ist fehlgeschlagen. Bitte wiederholen Sie den Prozess.
-
-# Security
 security:
   login:
     title: Anmelden
@@ -1593,9 +1589,6 @@ password:
 
     form:
       email: E-Mail-Adresse
-
-    message:
-      failedToSendEmail: 'Aufgrund eines technischen Fehlers konnte das E-Mail nicht versendet werden. Bitte versuchen Sie es später erneut.'
 
   email:
     subject: Ihr Passwort zurücksetzen

@@ -806,8 +806,6 @@ account:
     title: Dvoufázové ověření
     status:
       intro: Váš účet je chráněn dvoufázovým ověřením.
-    error:
-      verificationFailed: Ověření dvoufaktorového ověření se nezdařilo. Zopakujte prosím proces.
   title: Účet
   backToOverview: Zpět na přehled
 security:
@@ -894,8 +892,6 @@ password:
       email: E-mail
     intro: Zadejte svou e-mailovou adresu a my vám zašleme odkaz pro obnovení hesla.
     action: Odeslat e-mail pro obnovení hesla
-    message:
-      failedToSendEmail: 'Z důvodu technické chyby se e-mail nepodařilo odeslat. Zkuste to prosím později. Chybové hlášení: %errorMessage%'
   email:
     resetPasswordButton: Obnovit heslo
     subject: Vaše žádost o resetování hesla

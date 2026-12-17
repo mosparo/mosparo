@@ -1329,8 +1329,6 @@ account:
     description: Configurare l'autenticazione a due fattori per il proprio utente.
     message:
       successfullyDisabled: L'autenticazione a due fattori è stata disattivata con successo per il tuo utente.
-    error:
-      verificationFailed: La verifica dell'autenticazione a due fattori non è riuscita. Ripetere la procedura.
     verify:
       title: Verifica autenticazione a due fattori
       intro: Inserire il codice visibile nell'app di autenticazione nel campo sottostante e verificare la configurazione.
@@ -1380,8 +1378,6 @@ password:
     title: Resetta la password
     form:
       email: Email
-    message:
-      failedToSendEmail: "A causa di un errore tecnico, non è stato possibile inviare l'e-mail. Riprovare più tardi. Messaggio di errore: %errorMessage%"
     action: Inviare l'e-mail di reimpostazione della password
     intro: Inserisci il tuo indirizzo e-mail e ti invieremo un link per reimpostare la password.
   backToLogin: Torna al login
